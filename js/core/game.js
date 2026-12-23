@@ -114,7 +114,7 @@ function resolveGate(){
 }
 function startFever(){run.feverT=6;run.feverM=0;run.fevers++;A.fever();A.feverMode=true;mis('fever',1);S.ach('first_fever');
  floatScreen(L('fever'),'#ffd84d',64);U.flash('255,210,80',.45);}
-function mis(id,n){var f=S.track(id,n);for(var i=0;i<f.length;i++)U.toast('🎯',L('missionDone'),U.mText(f[i]));}
+function mis(id,n){var f=S.track(id,n);for(var i=0;i<f.length;i++)U.toast('target',L('missionDone'),U.mText(f[i]));}
 
 /* === ЭКРАННЫЕ ТЕКСТЫ === */
 var pv=new T.Vector3();
@@ -232,7 +232,7 @@ function pickup(o){
   if(k==='heart'){run.lives=min(3,run.lives+1);U.hearts(run.lives);}
   else run[k]=S.upTime(k);
   W.burst(o.x,1.1,o.z,30,[PW_COL[k],'#ffffff'],6,false,-6,.8);
-  floatAt(k==='heart'?'+1 ❤':k==='x2'?'×2':k==='shield'?L('shield'):'🧲',pl.x,2.4,0,PW_COL[k],30);}
+  floatAt(k==='heart'?'+1':k==='x2'?'×2':Z.TX.upName[k][P.lang]+'!',pl.x,2.4,0,PW_COL[k],30);}
  kill(o);
 }
 
@@ -383,7 +383,7 @@ G.view=function(name){if(!name)return;view=name==='heroes'?'heroes':name==='over
 G.preview=function(h,i){useHero(h,i);};
 G.celebrate=function(){W.burst(0,1.4,0,60,W.CONF,7,false,-10,1.2);A.levelUp();};
 G.setMap=function(m){W.setMap(m);};
-G.dbg=function(){return{mode:mode,view:view,run:run,pl:pl,live:live.length,gate:{on:gate.on,z:gate.z}};};
+G.dbg=function(){return{hero:hero,mode:mode,view:view,run:run,pl:pl,live:live.length,gate:{on:gate.on,z:gate.z}};};
 
 /* === УПРАВЛЕНИЕ === */
 window.addEventListener('keydown',function(e){

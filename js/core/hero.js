@@ -21,6 +21,56 @@ var SKIN_COL=[
 Z.SKIN_COL=SKIN_COL;
 var SKINTONE='#f2c49b',DARK='#1d1d24';
 
+/* --- Лица: текстура на сфере головы. Перёд сферы — u=0.25, экватор — середина по высоте. --- */
+var FACE_CACHE={};
+function faceSet(kind){
+ if(FACE_CACHE[kind])return FACE_CACHE[kind];
+ var set={};['normal','blink','happy','wow','hurt','focus'].forEach(function(ex){set[ex]=faceTex(kind,ex);});
+ return FACE_CACHE[kind]=set;
+}
+function faceTex(kind,ex){
+ var c=document.createElement('canvas');c.width=512;c.height=256;var g=c.getContext('2d'),girl=kind===1;
+ g.fillStyle=SKINTONE;g.fillRect(0,0,512,256);
+ var cx=128,cy=128,ey=cy+6,dx=30,rx=girl?12.5:12,ry=girl?16.5:15.5,ink='#2b1a14',lip='#8a2e24';
+ g.lineCap='round';g.lineJoin='round';
+ // румянец
+ [-1,1].forEach(function(s){var gr=g.createRadialGradient(cx+s*45,cy+24,0,cx+s*45,cy+24,15);
+  gr.addColorStop(0,'rgba(255,110,110,.55)');gr.addColorStop(1,'rgba(255,110,110,0)');g.fillStyle=gr;g.fillRect(cx+s*45-16,cy+8,32,32);});
+ // нос
+ g.fillStyle='rgba(190,110,80,.45)';g.beginPath();g.ellipse(cx,cy+17,3.2,2.2,0,0,7);g.fill();
+ // брови
+ g.strokeStyle=girl?'#3a2418':'#2a1a12';g.lineWidth=girl?3.4:5;
+ [-1,1].forEach(function(s){var bx=cx+s*dx,by=ey-ry-8;g.beginPath();
+  if(ex==='focus'){g.moveTo(bx-s*9,by-3);g.lineTo(bx+s*9,by+2);}             // решительные
+  else if(ex==='hurt'){g.moveTo(bx-s*9,by+3);g.lineTo(bx+s*9,by-3);}         // домиком
+  else if(ex==='wow'){g.moveTo(bx-9,by-3);g.quadraticCurveTo(bx,by-10,bx+9,by-3);}
+  else{g.moveTo(bx-9,by+1);g.quadraticCurveTo(bx,by-5,bx+9,by+1);}
+  g.stroke();});
+ // глаза
+ [-1,1].forEach(function(s){var x=cx+s*dx;g.strokeStyle=ink;g.fillStyle=ink;
+  if(ex==='blink'){g.lineWidth=3.5;g.beginPath();g.moveTo(x-rx,ey+1);g.quadraticCurveTo(x,ey+5,x+rx,ey+1);g.stroke();return;}
+  if(ex==='happy'){g.lineWidth=4;g.beginPath();g.moveTo(x-rx,ey+3);g.quadraticCurveTo(x,ey-11,x+rx,ey+3);g.stroke();return;}
+  if(ex==='hurt'){g.lineWidth=4;g.beginPath();g.moveTo(x-s*8,ey-8);g.lineTo(x+s*6,ey);g.lineTo(x-s*8,ey+8);g.stroke();return;}
+  var k=ex==='wow'?1.15:1,rX=rx*k,rY=ry*k;
+  g.beginPath();g.ellipse(x,ey,rX,rY,0,0,7);g.fill();
+  var ir=g.createLinearGradient(0,ey,0,ey+rY);ir.addColorStop(0,'rgba(120,64,36,0)');ir.addColorStop(1,'rgba(150,84,46,.95)');
+  g.fillStyle=ir;g.beginPath();g.ellipse(x,ey+2,rX*.78,rY*.78,0,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(x-rX*.3,ey-rY*.38,rX*.42,0,7);g.fill();
+  g.beginPath();g.arc(x+rX*.38,ey+rY*.4,rX*.18,0,7);g.fill();
+  if(girl){g.lineWidth=2.4;g.beginPath();g.moveTo(x+s*rX*.7,ey-rY*.75);g.lineTo(x+s*(rX+5),ey-rY-1);
+   g.moveTo(x+s*rX*.95,ey-rY*.35);g.lineTo(x+s*(rX+6),ey-rY*.5);g.stroke();}
+ });
+ // рот
+ var my=cy+31;g.strokeStyle=lip;g.fillStyle=lip;g.lineWidth=3.6;g.beginPath();
+ if(ex==='happy'){g.moveTo(cx-13,my-3);g.quadraticCurveTo(cx,my-1,cx+13,my-3);g.quadraticCurveTo(cx+10,my+14,cx,my+14);g.quadraticCurveTo(cx-10,my+14,cx-13,my-3);g.fill();
+  g.fillStyle='#ff8a9a';g.beginPath();g.ellipse(cx,my+9,6,3.5,0,0,7);g.fill();}
+ else if(ex==='wow'){g.ellipse(cx,my+3,5.5,7,0,0,7);g.fill();}
+ else if(ex==='hurt'){g.moveTo(cx-11,my+3);g.lineTo(cx-5,my-1);g.lineTo(cx,my+3);g.lineTo(cx+5,my-1);g.lineTo(cx+11,my+3);g.stroke();}
+ else if(ex==='focus'){g.moveTo(cx-8,my);g.quadraticCurveTo(cx,my+5,cx+8,my);g.stroke();}
+ else{g.moveTo(cx-11,my-1);g.quadraticCurveTo(cx,my+9,cx+11,my-1);g.stroke();}
+ var t=new T.CanvasTexture(c);t.anisotropy=W.R.capabilities.getMaxAnisotropy();return t;
+}
+
 function Hero(kind){
  var self=this,M={};
  function m(k,c){if(!M[k])M[k]=W.curved(new T.MeshLambertMaterial({color:c||'#ffffff'}));return M[k];}
@@ -60,28 +110,29 @@ function Hero(kind){
  // голова
  var head=grp(0,.58,0,torso);
  box(.12,.08,.12,'skin',0,-.02,0,head);
- box(.48,.44,.42,'skin',0,.22,0,head);
- var eyes=[box(.07,.1,.02,'dark',-.1,.23,.212,head),box(.07,.1,.02,'dark',.1,.23,.212,head)];
- box(.025,.03,.01,'white',-.085,.255,.224,head);box(.025,.03,.01,'white',.115,.255,.224,head);
- box(.08,.04,.01,'cheek',-.17,.14,.212,head);box(.08,.04,.01,'cheek',.17,.14,.212,head);
- var mouth=box(.1,.03,.01,'dark',0,.1,.212,head);
- box(.11,.025,.01,'hair',-.1,.32,.212,head);box(.11,.025,.01,'hair',.1,.32,.212,head);
+ // круглая голова; лицо нарисовано текстурой, эмоции меняются заменой текстуры
+ var FACES=faceSet(kind),headMat=W.curved(new T.MeshLambertMaterial({map:FACES.normal}));
+ var skull=new T.Mesh(new T.SphereGeometry(.26,28,18),headMat);skull.position.y=.24;skull.scale.set(1,.97,.95);head.add(skull);
+ var hairM=m('hair');
+ function cap(r,ph0,phL,thL,y){var c=new T.Mesh(new T.SphereGeometry(r,24,14,ph0,phL,0,thL),hairM);c.position.y=y;c.scale.set(1,.97,.95);head.add(c);return c;}
+ cap(.266,PI,PI,2.25,.24);                     // волосы сзади до шеи
  var braids=[];
  if(kind===0){
-  box(.5,.3,.1,'hair',0,.25,-.18,head);
+  cap(.267,0,PI*2,.95,.24);                    // чёлка под шапкой
   var band=new T.Mesh(new T.CylinderGeometry(.3,.3,.15,10),m('hat'));band.position.y=.47;head.add(band);
   var dome=new T.Mesh(new T.SphereGeometry(.27,10,6,0,PI*2,0,PI/2),m('hatTop'));dome.position.y=.52;dome.scale.y=.75;head.add(dome);
   box(.11,.26,.22,'hat',-.27,.33,-.02,head);box(.11,.26,.22,'hat',.27,.33,-.02,head);
   var tuft=new T.Mesh(new T.ConeGeometry(.05,.14,6),m('orn'));tuft.position.y=.78;head.add(tuft);
  }else{
-  box(.5,.44,.1,'hair',0,.17,-.18,head);box(.5,.1,.08,'hair',0,.43,.19,head);
-  box(.08,.3,.36,'hair',-.25,.28,-.02,head);box(.08,.3,.36,'hair',.25,.28,-.02,head);
-  var tak=new T.Mesh(new T.CylinderGeometry(.21,.24,.17,10),m('hat'));tak.position.y=.52;head.add(tak);
-  var tb=new T.Mesh(new T.CylinderGeometry(.245,.245,.05,10),m('hatTop'));tb.position.y=.46;head.add(tb);
-  var uki=new T.Group();uki.position.set(0,.62,0);head.add(uki);           // үкі — перо филина
-  [[0,.06,0,.07],[.05,.12,0,.06],[-.04,.16,.02,.05],[0,.22,0,.045]].forEach(function(u){
-   var f=new T.Mesh(W.gIco,m('white'));f.position.set(u[0],u[1],u[2]);f.scale.setScalar(u[3]);uki.add(f);});
-  var quill=new T.Mesh(new T.ConeGeometry(.015,.3,4),m('dark'));quill.position.y=.18;uki.add(quill);
+  cap(.267,0,PI*2,1.12,.24);                   // чёлка
+  box(.07,.3,.2,'hair',-.245,.2,-.03,head);box(.07,.3,.2,'hair',.245,.2,-.03,head);   // пряди у висков
+  var tak=new T.Mesh(new T.CylinderGeometry(.21,.24,.17,10),m('hat'));tak.position.y=.5;head.add(tak);
+  var tb=new T.Mesh(new T.CylinderGeometry(.245,.245,.05,10),m('hatTop'));tb.position.y=.43;head.add(tb);
+  var uki=new T.Group();uki.position.set(.06,.58,-.02);uki.rotation.z=-.25;head.add(uki);   // үкі — пучок перьев филина
+  var fluff=new T.SphereGeometry(1,10,8);
+  [[0,.04,0,.06,.05],[.03,.1,.01,.055,.08],[-.025,.13,0,.05,.09],[.01,.19,0,.04,.08],[0,.25,0,.028,.06]].forEach(function(u){
+   var f=new T.Mesh(fluff,m('white'));f.position.set(u[0],u[1],u[2]);f.scale.set(u[3],u[4],u[3]);uki.add(f);});
+  var quill=new T.Mesh(new T.CylinderGeometry(.008,.012,.16,5),m('orn'));quill.position.y=.02;uki.add(quill);
   [-.17,.17].forEach(function(x){var b=grp(x,.08,-.2,head),y=0;
    for(var s=0;s<5;s++){var seg=box(.09,.11,.09,'hair',0,y-.06,0,b);y-=.115;}
    box(.11,.05,.11,'orn',0,y-.02,0,b);braids.push(b);});
@@ -132,9 +183,12 @@ function Hero(kind){
   for(var i=0;i<braids.length;i++){braids[i].rotation.x=ease(0,'br'+i,P.br,Math.min(1,dt*8));braids[i].rotation.z=(i?1:-1)*.12;}
   root.rotation.z=-(st.lean||0)*.22;
   // моргание
-  blinkT-=dt;var bl=blinkT<.12?.15:1;if(blinkT<0)blinkT=2+Math.random()*3;
-  eyes[0].scale.y=eyes[1].scale.y=.1*(md==='hurt'||md==='dead'?.3:bl);
-  mouth.scale.set(md==='win'||md==='jump'?.14:.1,md==='win'||md==='hurt'?.07:.03,.01);
+  // эмоции: радость в меню и на финише, сосредоточенность на бегу, «вау» в прыжке, гримаса при ударе
+  blinkT-=dt;if(blinkT<0)blinkT=2+Math.random()*3;
+  var ex=md==='run'||md==='slide'?'focus':md==='jump'?'wow':md==='hurt'||md==='dead'?'hurt':md==='win'||md==='wave'?'happy':'normal';
+  if(md==='idle'&&(t%5)<1.6)ex='happy';
+  if(blinkT<.13&&(ex==='normal'||ex==='focus'))ex='blink';
+  if(headMat.map!==FACES[ex])headMat.map=FACES[ex];
   if(glow.visible){glow.material.opacity=.14+sin(t*4)*.05;}
  };
 }

@@ -234,3 +234,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
  #banner{font-size:18px;padding:8px 16px 8px 22px}
  .big-stars .star{width:40px;height:40px}.score-big{font-size:34px}
 }
+
+/* --- иконки Lucide --- */
+.lc{width:1.15em;height:1.15em;flex:none;vertical-align:-.18em;stroke-width:2.4}
+.btn .lc{filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.icon-btn .lc{width:24px;height:24px}
+#pauseBtn .lc{fill:#fff}
+.nav .btn b .lc{width:26px;height:26px;margin-bottom:2px}
+.mode-card .mc-ic .lc{width:32px;height:32px}
+.skin .lock .lc{width:16px;height:16px;color:#5a6b80}
+.ach b .lc{width:28px;height:28px;margin:2px auto 4px;display:block}
+.toast b .lc{width:30px;height:30px;color:#c96a0a}
+.card h2 .lc{width:32px;height:32px}
+.streak-flame .lc{color:#ff7a2a;fill:#ffb020}
+.sday .lc{width:20px;height:20px;color:#c96a0a}
+.sday.got .lc{color:#fff}
+.pw{width:52px;height:52px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;flex:none;
+ box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 3px 0 rgba(0,0,0,.15)}
+.pw .lc{width:28px;height:28px}
+.pw b{font-size:20px;font-weight:900}
+.pw.sm{width:38px;height:38px}
+.pw.sm .lc{width:20px;height:20px}
+.pw.sm b{font-size:15px}

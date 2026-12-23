@@ -297,18 +297,21 @@ W.makeObst=function(k){var g=new T.Group();
 
 // Бусты: пузырь + иконка
 function iconTex(draw){return canvasTex(128,128,function(g){g.translate(64,64);draw(g);});}
-var ICONS={
- magnet:iconTex(function(g){g.lineWidth=22;g.lineCap='butt';g.strokeStyle='#e23b4e';g.beginPath();g.arc(0,4,28,0,PI,false);g.stroke();
-  g.fillStyle='#e23b4e';g.fillRect(-39,-30,22,35);g.fillRect(17,-30,22,35);g.fillStyle='#dfe6f0';g.fillRect(-39,-44,22,14);g.fillRect(17,-44,22,14);}),
- shield:iconTex(function(g){g.fillStyle='#3a8de0';g.beginPath();g.moveTo(0,-46);g.lineTo(40,-28);g.quadraticCurveTo(38,26,0,48);g.quadraticCurveTo(-38,26,-40,-28);g.closePath();g.fill();
-  g.fillStyle='#ffd84d';g.beginPath();g.moveTo(0,-26);g.lineTo(18,0);g.lineTo(0,26);g.lineTo(-18,0);g.closePath();g.fill();}),
- x2:iconTex(function(g){g.fillStyle='#ffd84d';g.beginPath();g.arc(0,0,46,0,7);g.fill();g.fillStyle='#c96a0a';g.font='900 48px Nunito,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('×2',0,3);}),
- heart:iconTex(function(g){g.fillStyle='#ff3b5c';g.beginPath();g.moveTo(0,38);g.bezierCurveTo(-56,-4,-28,-52,0,-20);g.bezierCurveTo(28,-52,56,-4,0,38);g.fill();
-  g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(-20,-14,8,0,7);g.fill();})
-};
+// Иконки бустов: цветной круг + глиф Lucide (рисуется, когда SVG-картинка загрузится)
+var PCOL={magnet:'#ff4f64',shield:'#3a8de0',x2:'#ffb020',heart:'#ff3b5c'};
+var PGLYPH={magnet:'magnet',shield:'shield',heart:'heart'};
+function iconTex(k){var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');
+ function base(){g.clearRect(0,0,128,128);g.fillStyle=PCOL[k];g.beginPath();g.arc(64,64,58,0,7);g.fill();
+  g.lineWidth=6;g.strokeStyle='#ffffff';g.stroke();}
+ base();var t=new T.CanvasTexture(c);
+ if(k==='x2'){g.fillStyle='#fff';g.font='900 54px Nunito,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('×2',64,68);}
+ else{var im=new Image();im.onload=function(){base();g.drawImage(im,22,22,84,84);t.needsUpdate=true;};
+  im.src=Z.icURL(PGLYPH[k],'#ffffff',2.6,k==='heart'?'#ffffff':'none');}
+ return t;}
+var ICONS={magnet:iconTex('magnet'),shield:iconTex('shield'),x2:iconTex('x2'),heart:iconTex('heart')};
+W.PCOL=PCOL;
 W.ICONS=ICONS;
 var bubbleM=basic('#ffffff',{op:.18,add:true}),bubbleG=new T.SphereGeometry(.62,16,12);
-var PCOL={magnet:'#ff6b7a',shield:'#5ec0f5',x2:'#ffd84d',heart:'#ff6b8a'};
 W.makePower=function(k){var g=new T.Group();
  var b=mesh(bubbleG,bubbleM,0,1.1,0,g);
  var ring=scaled(new T.TorusGeometry(1,.06,6,24),basic(PCOL[k],{op:.8,add:true}),.72,.72,.72,0,1.1,0,g);
