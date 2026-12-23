@@ -331,7 +331,7 @@ function updateHero(dt){
  var dr=face-pl.rotY;pl.rotY+=dr*min(1,dt*(view==='heroes'?20:5));
  hero.root.position.set(pl.x,pl.y,0);
  hero.root.rotation.y=pl.rotY-(runSt?pl.vx*.025:0);
- if(mode!=='pause')hero.update(dt,{mode:md,ph:pl.ph,t:tAll,flip:runSt&&pl.flipOn?pl.flip:0,lean:runSt?pl.vx/12:0});
+ if(mode!=='pause')hero.update(dt,{mode:md,ph:pl.ph,t:tAll,flip:runSt&&pl.flipOn?pl.flip:0,roll:pl.slide>0?min(1,(1-pl.slide/SLIDE_T)*1.15):0,lean:runSt?pl.vx/12:0});
  hero.root.visible=!(pl.invul>0&&mode==='play'&&Math.sin(tAll*40)>0);
  pShadow.position.set(pl.x,.03,0);var sh=1.1/(1+pl.y*.5);pShadow.scale.set(sh,1,sh);
  shieldBub.visible=runSt&&(run.shield>0||run.feverT>0);
