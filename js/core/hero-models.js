@@ -52,10 +52,14 @@ function build(g,d){
   o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox);}});
  var h=HEIGHT[d.set],sc=h/box.max.y,mix=new T.AnimationMixer(obj),acts={};
  g.animations.forEach(function(c){var a=mix.clipAction(c);if(ONCE[c.name]){a.setLoop(T.LoopOnce);a.clampWhenFinished=true;}acts[c.name]=a;});
+ // точки касания земли: голова, ступни, колени, таз, кисти (координаты — в исходной позе)
+ var touch=[['Head',0,3.77,0],['Head',0,3.4,.5],['Head',0,3.4,-.55],['Head',0,2.75,.4],['Head',.45,3.3,0],['Head',-.45,3.3,0],['Hips',0,1.4,-.27],['Chest',0,2.4,-.25]];
+ [['Left',1],['Right',-1]].forEach(function(s){touch.push([s[0]+'Toes',s[1]*.36,.0,.29],[s[0]+'Toes',s[1]*.36,.19,.29],[s[0]+'Foot',s[1]*.35,0,-.26],[s[0]+'Leg',s[1]*.26,.8,.13],[s[0]+'Hand',s[1]*1.7,2.18,0],[s[0]+'ForeArm',s[1]*.8,2.2,-.12]);});
+ touch=touch.map(function(p){var o=new T.Object3D(),bn=obj.getObjectByName(p[0]);o.position.set(p[1],p[2],p[3]);obj.add(o);o.updateMatrixWorld(true);if(bn)bn.attach(o);return o;});
  // центр кувырка — середина роста
  var pivot=new T.Group(),hold=new T.Group();pivot.position.y=h/2;hold.position.y=-h/2;hold.scale.setScalar(sc);
  hold.add(obj);pivot.add(hold);
- return{pivot:pivot,mat:mat,mix:mix,acts:acts,h:h,map:CLIPS[d.set],cur:null,gear:gear(obj)};
+ return{pivot:pivot,mat:mat,mix:mix,acts:acts,h:h,map:CLIPS[d.set],cur:null,touch:touch,gear:gear(obj)};
 }
 // Головные уборы, косы и вещи за спиной. Размеры — в единицах модели (рост 3.77), лицо смотрит в +z
 function gear(obj){
@@ -163,12 +167,14 @@ function gear(obj){
    [[0,.09,0,.07,.11],[.05,.2,.01,.06,.12],[-.05,.24,0,.055,.12],[.01,.37,0,.045,.12]].forEach(function(u){ball(hat,white,u[0],top+u[1],u[2],u[3],u[4],u[3]);});}
   if(d.locks)hairdo(g,d,gold,swing);
   if(d.back)BACK[d.back](b,d,gold,swing);
-  obj.add(g);obj.add(b);obj.updateMatrixWorld(true);head.attach(g);chest.attach(b);
-  return{g:g,b:b,swing:swing};
+  obj.add(g);obj.add(b);obj.updateMatrixWorld(true);
+  var tip=new T.Object3D();tip.position.set(0,obj.worldToLocal(new T.Box3().setFromObject(hat).max.clone()).y,0);g.add(tip);      // верх шапки
+  head.attach(g);chest.attach(b);
+  return{g:g,b:b,swing:swing,tip:tip};
  }
  var cur=null;
- return{swing:null,use:function(d){if(cur)cur.g.visible=cur.b.visible=false;cur=d.hat3d?sets[d.id]:null;
-   if(cur)cur.g.visible=cur.b.visible=true;this.swing=cur&&cur.swing;},
+ return{swing:null,tip:null,use:function(d){if(cur)cur.g.visible=cur.b.visible=false;cur=d.hat3d?sets[d.id]:null;
+   if(cur)cur.g.visible=cur.b.visible=true;this.swing=cur&&cur.swing;this.tip=cur&&cur.tip;},
   // собирается один раз, пока скелет в исходной позе
   init:function(l){l.forEach(function(d){if(d.hat3d){var s=sets[d.id]=make(d);s.g.visible=s.b.visible=false;}});}};
 }
@@ -176,7 +182,7 @@ var gBall=new T.SphereGeometry(1,16,12);
 
 /* --- Герой: прежний или модель --- */
 Z.Hero=function(kind){
- var old=new Old(kind),root=this.root=new T.Group(),self=this,M=null,want=-1,ey=0,ez=0;
+ var old=new Old(kind),root=this.root=new T.Group(),self=this,M=null,want=-1,ey=0,ez=0,ground=0,tv=new T.Vector3();
  root.add(old.root);this.kind=kind;this.body=old.body;this.glowOn=old.glowOn;this.model=null;
  function show(m){if(M&&M!==m)root.remove(M.pivot);M=self.model=m;old.root.visible=!m;if(m)root.add(m.pivot);}
  this.setSkin=function(i){
@@ -199,11 +205,17 @@ Z.Hero=function(kind){
    M.gear.swing.forEach(function(w){var b=w.o.rotation;
     b.x+=(w.x+(run?.55+Math.abs(s)*.2:md==='jump'?.9:.06)*w.k-b.x)*Math.min(1,dt*8);b.z=(run?s*.16:Math.sin((st.t||0)*1.6)*.05)*w.k;});}
   // победа — прыжки; подкат — кувырок у земли
-  var t=st.t||0,y=md==='win'?Math.abs(Math.sin(t*6))*.3:md==='slide'?-M.h*.22:0;
+  var t=st.t||0,y=md==='win'?Math.abs(Math.sin(t*6))*.3:0;
   ey+=(y-ey)*Math.min(1,dt*16);
   M.pivot.position.y=M.h/2+ey;
   M.pivot.rotation.x=(st.flip||0)*PI*2+(md==='slide'?(st.roll||0)*PI*2:0);
   ez+=(-(st.lean||0)*.25-ez)*Math.min(1,dt*16);M.pivot.rotation.z=ez;
+  // кувырок: самая нижняя точка тела всё время касается земли, ничего не проваливается
+  ground+=((md==='slide'?1:0)-ground)*Math.min(1,dt*(md==='slide'?22:14));
+  if(ground>.01&&(md==='slide'||md==='run')){
+   root.updateMatrixWorld(true);var low=9,pts=M.gear&&M.gear.tip?M.touch.concat(M.gear.tip):M.touch;
+   for(var i=0;i<pts.length;i++)low=Math.min(low,tv.setFromMatrixPosition(pts[i].matrixWorld).y);
+   low-=root.position.y+.05;M.pivot.position.y-=low<0?low:low*ground;}
  };
 };
 })();

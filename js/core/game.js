@@ -35,9 +35,9 @@ W.scene.add(gate.g);gate.g.visible=false;
 /* === ПУЛ ОБЪЕКТОВ НА ДОРОГЕ === */
 var pools={},live=[];
 function spawnObj(kind,lane,z,y){
- var p=pools[kind]||(pools[kind]=[]),o=null;
+ var ob=W.OBST[kind],vr=ob?(rnd()*W.obstVariants(kind))|0:0,key=ob?kind+W.map+vr:kind,p=pools[key]||(pools[key]=[]),o=null;
  for(var i=0;i<p.length;i++)if(!p[i].on){o=p[i];break;}
- if(!o){var g=kind==='coin'?W.makeCoin():kind.indexOf('pw_')===0?W.makePower(kind.slice(3)):W.makeObst(kind);
+ if(!o){var g=kind==='coin'?W.makeCoin():kind.indexOf('pw_')===0?W.makePower(kind.slice(3)):W.makeObst(kind,vr);
   W.scene.add(g);o={g:g,kind:kind,type:kind==='coin'?0:kind.indexOf('pw_')===0?2:1,def:W.OBST[kind]};p.push(o);}
  o.on=true;o.lane=lane;o.x=(lane-1)*LANE;o.z=z;o.y=y||0;o.zp=false;o.xp=false;o.mag=false;o.side=0;
  o.g.visible=true;o.g.position.set(o.x,o.y,z);o.g.rotation.set(0,0,0);o.g.scale.setScalar(1);
@@ -190,14 +190,14 @@ function move(d){
  pl.prevLane=pl.lane;pl.lane=n;A.move();A.vib(8);if(gate.on)gate.lastZ=gate.z;
 }
 function doJump(flip){
- pl.vy=JUMP_V;pl.air=0;pl.slide=0;pl.jumpBuf=0;pl.flipOn=!!flip;A.jump(P.hero);run.jumps++;mis('jumps',1);
+ pl.vy=JUMP_V;pl.air=0;pl.slide=0;pl.slideQ=false;pl.jumpBuf=0;pl.flipOn=!!flip;A.jump(P.hero);run.jumps++;mis('jumps',1);
 }
 function jump(){if(mode!=='play')return;if(pl.y<=0.001)doJump(false);else pl.jumpBuf=.14;}
 function slide(){
  if(mode!=='play')return;
  if(pl.y>0.05){pl.vy=min(pl.vy,-22);pl.slideQ=true;return;}
- if(pl.slide<=0){A.slide();run.slides++;mis('slides',1);}
- pl.slide=SLIDE_T;
+ if(pl.slide>0){pl.slideQ=pl.slide<.3;return;}        // кувырок доигрывается до конца; повтор — только сразу после него
+ A.slide();run.slides++;mis('slides',1);pl.slide=SLIDE_T;
 }
 function land(){
  pl.flipOn=false;pl.flip=0;
@@ -272,7 +272,7 @@ function updatePlay(dt){
  sx1.p=pl.x;sx1.v=pl.vx;spring(sx1,(pl.lane-1)*LANE,17,rdt);pl.x=sx1.p;pl.vx=sx1.v;
  if(pl.y>0||pl.vy>0){pl.air+=dt;pl.vy-=GRAV*dt*(pl.vy<0?1.2:1);pl.y+=pl.vy*dt;if(pl.y<=0){pl.y=0;pl.vy=0;land();}}
  if(pl.jumpBuf>0)pl.jumpBuf-=dt;
- if(pl.slide>0)pl.slide-=dt;
+ if(pl.slide>0){pl.slide-=dt;if(pl.slide<=0&&pl.slideQ&&pl.y<=.05){pl.slideQ=false;slide();}}
  if(pl.flipOn){var f=min(1,pl.air/(AIR*.92));pl.flip=f*f*(3-2*f);}
  if(pl.hurt>0)pl.hurt-=dt;if(pl.invul>0)pl.invul-=dt;
  if(mode==='dying'){run.deadT-=dt/max(.05,run.ts);if(run.deadT<=0)afterDeath();}
@@ -401,6 +401,7 @@ window.addEventListener('keydown',function(e){
  var k=e.key;A.ensure();
  if(U.modalOpen()){if(k==='Escape'){if(mode==='pause')G.resume();U.closeModal();}return;}
  if(mode==='play'){
+  if(e.repeat){e.preventDefault();return;}                 // удержание клавиши — одно действие
   if(k==='ArrowLeft'||k==='a'||k==='A'||k==='ф'||k==='Ф')move(-1);
   else if(k==='ArrowRight'||k==='d'||k==='D'||k==='в'||k==='В')move(1);
   else if(k==='ArrowUp'||k==='w'||k==='W'||k==='ц'||k==='Ц'||k===' ')jump();

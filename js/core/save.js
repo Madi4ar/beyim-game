@@ -185,5 +185,7 @@ S.answer=function(si,i,ok){
 };
 
 load();
+// Для проверки игры: index.html?test даёт много монет
+if(/[?&]test\b/.test(location.search)&&P.coins<99999){P.coins=99999;persist();}
 S.missions();
 })();
