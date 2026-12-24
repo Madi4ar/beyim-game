@@ -75,17 +75,12 @@ var shadowMat=curved(new T.MeshBasicMaterial({map:shadowTex,transparent:true,dep
 var shadowGeo=new T.PlaneGeometry(1,1);shadowGeo.rotateX(-PI/2);
 W.shadow=function(sx,sz,p){var s=mesh(shadowGeo,shadowMat,0,.03,0,p);s.scale.set(sx,1,sz);s.renderOrder=1;return s;};
 
-/* === 4. ПАЛИТРЫ СУТОК: день → закат → ночь → рассвет === */
+/* === 4. ПАЛИТРЫ КАРТ: в «Дала» всегда день, в «Астана» — ночь === */
 function pal(o){var r={};for(var k in o)r[k]=new T.Color(o[k]);return r;}
-var PALS=[
- pal({top:'#2f8fdc',bot:'#cfeefa',fog:'#bfe3f2',sun:'#fff4c0',hemi:'#ffffff',gnd:'#7a9a5a',dir:'#fff6e0',gA:'#8fcb68',gB:'#84c05f',rA:'#bfb5a2',rB:'#b3a994',mtn:'#8aa6c8',mtn2:'#6f93b8',hill:'#78b56a',cloud:'#ffffff',ed:'#fdfbf5'}),
- pal({top:'#3b4c9b',bot:'#ffc58a',fog:'#f0a888',sun:'#ffb25a',hemi:'#ffd2b0',gnd:'#6a6a4a',dir:'#ffb070',gA:'#89ad58',gB:'#7da150',rA:'#b9a088',rB:'#ad957e',mtn:'#8d6c9c',mtn2:'#6f5885',hill:'#7c8a50',cloud:'#ffd2c0',ed:'#fff0dc'}),
- pal({top:'#050b26',bot:'#2b3a78',fog:'#1d2a5c',sun:'#e8eeff',hemi:'#5a6aa8',gnd:'#1a2a2a',dir:'#8fa0ff',gA:'#2c5a45',gB:'#27513e',rA:'#5a5f78',rB:'#52576f',mtn:'#26305c',mtn2:'#1d274e',hill:'#1c3c40',cloud:'#3a4a80',ed:'#c9d2f0'}),
- pal({top:'#5a8fd6',bot:'#ffd9c0',fog:'#f2cfc8',sun:'#ffd59a',hemi:'#ffe8e0',gnd:'#7a8a5a',dir:'#ffe0c0',gA:'#8cc265',gB:'#7fb65b',rA:'#bdb09e',rB:'#b1a492',mtn:'#a99cc4',mtn2:'#8888b8',hill:'#84ad80',cloud:'#fff0f0',ed:'#fffaf0'})
-];
+var DALA=pal({top:'#2f8fdc',bot:'#cfeefa',fog:'#bfe3f2',sun:'#fff4c0',hemi:'#ffffff',gnd:'#7a9a5a',dir:'#fff6e0',gA:'#8fcb68',gB:'#84c05f',rA:'#bfb5a2',rB:'#b3a994',mtn:'#8aa6c8',mtn2:'#6f93b8',hill:'#78b56a',cloud:'#ffffff',ed:'#fdfbf5'});
 var ASTANA=pal({top:'#040c34',bot:'#4c4fa8',fog:'#232a6a',sun:'#e8eeff',hemi:'#6a70c0',gnd:'#202040',dir:'#a0a8ff',gA:'#21483a',gB:'#1d4134',rA:'#4e557c',rB:'#484e73',mtn:'#1c2250',mtn2:'#1c2250',hill:'#1a2a40',cloud:'#2a3270',ed:'#b1beed'});
-var C={};for(var k0 in PALS[0])C[k0]=new T.Color();
-W.C=C;W.night=0;W.dayT=0;W.DAY=120;
+var C={};for(var k0 in DALA)C[k0]=new T.Color();
+W.C=C;W.night=0;
 
 /* === 5. НЕБО, СВЕТ, ТУМАН === */
 scene.fog=new T.Fog(0xbfe3f2,45,W.FAR);
@@ -370,15 +365,9 @@ W.setMap=function(m){W.map=m;dalaBack.visible=m===0;astBack.visible=m===1;
 
 /* === 11. ОБНОВЛЕНИЕ КАДРА === */
 var tmpC=new T.Color();
-function lerpPal(){
- var P0,P1,f;
- if(W.map===1){for(var k in C)C[k].copy(ASTANA[k]);W.night=1;return;}
- var c=(W.dayT/W.DAY*4)%4,a=Math.floor(c);f=c-a;f=f<.72?0:(f-.72)/.28;f=f*f*(3-2*f);
- P0=PALS[a];P1=PALS[(a+1)%4];for(var k2 in C)C[k2].copy(P0[k2]).lerp(P1[k2],f);
- W.night=(a===2?1-f:0)+(a===1?f:0);
-}
+function applyPal(){var p=W.map===1?ASTANA:DALA;for(var k in C)C[k].copy(p[k]);W.night=W.map===1?1:0;}
 W.update=function(dt,scroll,camX){
- W.dayT+=dt;lerpPal();
+ applyPal();
  // плавная смена изгиба дороги
  CURVE.value.x+=(W.curveTarget.x-CURVE.value.x)*Math.min(1,dt*.35);
  CURVE.value.y+=(W.curveTarget.y-CURVE.value.y)*Math.min(1,dt*.35);
@@ -389,8 +378,7 @@ W.update=function(dt,scroll,camX){
  sky.position.copy(W.cam.position);back.position.x=W.cam.position.x*.9;
  starMat.opacity=W.night;moon.material.opacity=W.night;moonGlow.material.opacity=.5*W.night;
  sunM.visible=W.night<.98&&W.map===0;sunM.material.color.copy(C.sun);sunGlow.material.color.copy(C.sun);
- var sunLow=W.map===0?((W.dayT/W.DAY*4)%4):0;sunLow=sunLow<1?0:sunLow<2?(sunLow-1):sunLow>3?1-(sunLow-3):1;
- sunM.position.set(110,95-sunLow*75,-380);
+ sunM.position.set(110,95,-380);
  for(var i=0;i<clouds.length;i++){var cl=clouds[i];cl.position.x+=cl.userData.v*dt;if(cl.position.x>320)cl.position.x=-320;}
  cloudMat.color.copy(C.cloud);cloudMat.emissive.copy(C.cloud);
  mtnMat[0].color.copy(C.mtn).lerp(C.bot,.25);mtnMat[1].color.copy(C.mtn2).lerp(C.bot,.12);

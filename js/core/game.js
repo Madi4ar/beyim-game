@@ -9,6 +9,11 @@ if(!W.ok){document.getElementById('noglText').textContent=L('noGL');document.get
  document.getElementById('nogl').classList.remove('hidden');return;}
 var LANE=W.LANE,PI=Math.PI,rnd=Math.random,abs=Math.abs,min=Math.min,max=Math.max;
 var GRAV=36,JUMP_V=11.2,AIR=2*JUMP_V/GRAV,SLIDE_T=.7,MAXSPD=30,ACC=.12,SPAWN_Z=-120;
+// Слоу-мо перед воротами: скорость времени и окно (в секундах пути до ворот), когда оно включено
+var SLOW=.4,SLOW_FROM=1.8,SLOW_TO=.3;
+// Плавный подход к цели без рывка и без перелёта; s — {p, v}, w — жёсткость
+function spring(s,to,w,dt){var e=s.p-to,t=(s.v+w*e)*dt,k=Math.exp(-w*dt);s.p=to+(e+t)*k;s.v=(s.v-w*t)*k;}
+var sx1={p:0,v:0},sr={p:0,v:0};
 var PW_COL={magnet:'#ff6b7a',shield:'#5ec0f5',x2:'#ffd84d',heart:'#ff6b8a'};
 
 /* === ГЕРОИ === */
@@ -21,7 +26,7 @@ function useHero(h,skin){for(var i=0;i<2;i++)heroes[i].root.visible=i===h;hero=h
 
 /* === СОСТОЯНИЕ === */
 var mode='menu',view='front',tAll=0;       // mode: menu, count, play, pause, dying, over
-var pl={x:0,vx:0,lane:1,prevLane:1,y:0,vy:0,slide:0,slideQ:false,jumpBuf:0,air:0,flipOn:false,flip:0,ph:0,rotY:0,hurt:0,invul:0};
+var pl={x:0,vx:0,lane:1,prevLane:1,y:0,vy:0,slide:0,slideQ:false,jumpBuf:0,air:0,flipOn:false,flip:0,ph:0,rotY:0,rotV:0,hurt:0,invul:0};
 var run={};
 G.lastSet=0;
 var gate={g:W.makeGate(),on:false,z:0,z0:0,lane:-1,lastZ:0,q:null,idx:-1};
@@ -81,7 +86,7 @@ function spawnGate(){
 }
 function resolveGate(){
  gate.on=false;
- var ok=Math.round(pl.x/LANE)+1===gate.lane,gx=(gate.lane-1)*LANE;
+ var ok=pl.lane===gate.lane,gx=(gate.lane-1)*LANE;
  var fixed=S.answer(run.si,gate.idx,ok);
  if(run.tut===3){run.tut=4;U.hint(null);P.tutorial=true;S.persist();}
  run.fbT=1.8;
@@ -147,7 +152,7 @@ G.quit=function(){A.musicStop();U.hud(false);G.toIdle();U.show('modes');};
 G.playing=function(){return mode==='play'||mode==='count'||mode==='pause';};
 G.toIdle=function(){if(mode==='menu')return;mode='menu';clearObjs();gate.on=false;gate.g.visible=false;U.hud(false);
  A.feverMode=false;pl.x=0;pl.y=0;pl.lane=1;useHero(P.hero,P.sel[P.hero]);};
-function die(){mode='dying';run.deadT=1.1;gate.on=false;gate.g.visible=false;A.duck(true);U.banner(null);U.hint(null);}
+function die(){mode='dying';run.tsT=1;run.deadT=1.1;gate.on=false;gate.g.visible=false;A.duck(true);U.banner(null);U.hint(null);}
 function afterDeath(){
  var st=Z.SETS[run.si],cost=Z.CONTINUE_PRICE;
  if(st.endless&&!run.continued&&run.correct>0){
@@ -254,15 +259,17 @@ var camPos=new T.Vector3(.8,1.4,3.6),camLook=new T.Vector3(0,1,0),tp=new T.Vecto
 var cdLast='';
 function updatePlay(dt){
  // замедление в обучении и стоп-кадр при ударе
- run.ts+=(run.tsT-run.ts)*min(1,dt*10);
+ var spd=run.speed*(run.feverT>0?1.35:1);
+ if(run.tut>=3&&mode==='play'){run.slow=gate.on&&gate.z>-spd*SLOW_FROM&&gate.z<-spd*SLOW_TO;run.tsT=run.slow?SLOW:1;}
+ else run.slow=false;
+ run.ts+=(run.tsT-run.ts)*min(1,dt*(run.slow?6:10));
  if(run.freeze>0){run.freeze-=dt;dt=0;}
- dt*=run.ts;
- var spd=run.speed*(run.feverT>0?1.35:1),scroll=spd*dt;
+ var rdt=dt;dt*=run.ts;                          // rdt — обычное время: в слоу-мо герой перестраивается без задержки
+ var scroll=spd*dt;
  if(mode==='dying'){run.speed=max(0,run.speed-run.speed*dt*3);scroll=run.speed*dt;}
  run.dist+=scroll;
- // физика героя: пружина по x, гравитация по y
- var tx=(pl.lane-1)*LANE,nx=pl.x+(tx-pl.x)*(1-Math.exp(-dt*15));
- pl.vx=dt>0?(nx-pl.x)/dt:0;pl.x=nx;
+ // физика героя: пружина по x (плавный разгон и остановка), гравитация по y
+ sx1.p=pl.x;sx1.v=pl.vx;spring(sx1,(pl.lane-1)*LANE,17,rdt);pl.x=sx1.p;pl.vx=sx1.v;
  if(pl.y>0||pl.vy>0){pl.air+=dt;pl.vy-=GRAV*dt*(pl.vy<0?1.2:1);pl.y+=pl.vy*dt;if(pl.y<=0){pl.y=0;pl.vy=0;land();}}
  if(pl.jumpBuf>0)pl.jumpBuf-=dt;
  if(pl.slide>0)pl.slide-=dt;
@@ -274,7 +281,7 @@ function updatePlay(dt){
  ['magnet','x2','shield'].forEach(function(k){if(run[k]>0)run[k]-=dt;});
  if(run.feverT>0){run.feverT-=dt;if(run.feverT<=0){A.feverMode=false;}}
  if(mode==='play'){
-  run.speed=min(MAXSPD,run.speed+ACC*dt);A.tempo=1+(run.speed-10)/40;
+  run.speed=min(MAXSPD,run.speed+ACC*dt);A.tempo=(1+(run.speed-10)/40)*(run.tut>=3?.7+.3*run.ts:1);
   tutorial(scroll);
   if(run.tut>=3){run.objD-=scroll;run.pwD+=scroll;
    if(run.objD<=0){run.objD=max(13,run.speed*.95)+rnd()*7;spawnRow();}}
@@ -304,7 +311,7 @@ function updatePlay(dt){
   if(o.on){o.g.position.set(o.x,o.y,o.z);if(o.z>10)kill(o);}
  }
  // таблички: подсветка выбранной дорожки
- if(gate.on){var me=Math.round(pl.x/LANE)+1,near=gate.z>-50,signs=gate.g.userData.signs;
+ if(gate.on){var me=pl.lane,near=gate.z>-50,signs=gate.g.userData.signs;
   for(i=0;i<3;i++){var s=signs[i],sel=near&&i===me,sc=s.g.scale.x+((sel?1.18:1)-s.g.scale.x)*min(1,dt*10);
    s.g.scale.setScalar(sc);s.glow.material.opacity=sel?.7+Math.sin(tAll*8)*.15:0;s.g.rotation.z=Math.sin(tAll*2.3+i)*.04;}}
  // частицы: пыль, след Fever
@@ -320,6 +327,7 @@ function updatePlay(dt){
  return scroll;
 }
 
+function wrap(a){return a-PI*2*Math.round(a/(PI*2));}      // угол в пределах ±π
 function updateHero(dt){
  var md='idle',runSt=mode==='play'||mode==='dying'||mode==='pause'||mode==='offer';
  if(mode==='count'){md=run.cd<.5?'run':'idle';}
@@ -327,10 +335,12 @@ function updateHero(dt){
  else if(mode==='over')md=run.lastWon&&U.cur==='over'?'win':'idle';
  if(mode==='play'||mode==='count')pl.ph+=dt*(run.speed*.75+4)*(run.ts||1);
  var face=(mode==='menu'||mode==='over')?0:(mode==='count'&&run.cd>1.6)?0:PI;
- if(view==='heroes')face=tAll*.6;
- var dr=face-pl.rotY;pl.rotY+=dr*min(1,dt*(view==='heroes'?20:5));
+ // в «Героях» — ровное медленное вращение, иначе — плавный поворот кратчайшим путём
+ if(view==='heroes'){pl.rotV+=(.6-pl.rotV)*min(1,dt*4);pl.rotY+=pl.rotV*dt;}
+ else{sr.p=pl.rotY;sr.v=pl.rotV;spring(sr,pl.rotY+wrap(face-pl.rotY),6,dt);pl.rotY=sr.p;pl.rotV=sr.v;}
+ pl.rotY=wrap(pl.rotY);
  hero.root.position.set(pl.x,pl.y,0);
- hero.root.rotation.y=pl.rotY-(runSt?pl.vx*.025:0);
+ hero.root.rotation.y=pl.rotY-(runSt?pl.vx*.035:0);
  if(mode!=='pause')hero.update(dt,{mode:md,ph:pl.ph,t:tAll,flip:runSt&&pl.flipOn?pl.flip:0,roll:pl.slide>0?min(1,(1-pl.slide/SLIDE_T)*1.15):0,lean:runSt?pl.vx/12:0});
  hero.root.visible=!(pl.invul>0&&mode==='play'&&Math.sin(tAll*40)>0);
  pShadow.position.set(pl.x,.03,0);var sh=1.1/(1+pl.y*.5);pShadow.scale.set(sh,1,sh);
@@ -344,7 +354,7 @@ function updateCamera(dt){
  var portrait=innerWidth<innerHeight;
  if(view==='run'){
   tp.set(pl.x*.55,(portrait?3.7:3.2)+pl.y*.35,portrait?6.8:6);tl.set(pl.x*.75,1.1+pl.y*.25,-8);
-  if(mode==='play'||mode==='dying')fov+=(run.speed-11)*.35+(run.feverT>0?7:0);
+  if(mode==='play'||mode==='dying')fov+=(run.speed-11)*.35+(run.feverT>0?7:0)-(run.slow?7:0);
  }else if(view==='heroes'){tp.set(0,1.25,portrait?4.6:3.4);tl.set(0,portrait?.75:1,0);}
  else if(view==='over'){tp.set(1.1,1.5,portrait?5.2:3.8);tl.set(0,portrait?.7:1.1,0);}
  else{tp.set(1.1,1.45,portrait?4.3:4);tl.set(-.15,portrait?.55:1.1,0);}
@@ -372,6 +382,7 @@ function frame(now){
  if(mode!=='pause')W.update(dt,scroll);
  if(mode==='menu'||mode==='over'){W.curveTarget.set(.0016,-.0011);}
  updateHero(dt);updateCamera(dt);
+ document.body.classList.toggle('slowmo',!!run.slow&&(mode==='play'||mode==='pause'));
  W.render();
  // автокачество: если FPS долго ниже 45 — снижаем разрешение
  if(mode==='play'){qAcc+=dt;qN++;if(qAcc>3){if(qN/qAcc<45&&W.quality>.55){W.quality-=.2;W.resize();W.decGap+=1.5;}qAcc=0;qN=0;}}

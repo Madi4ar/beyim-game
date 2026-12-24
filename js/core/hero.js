@@ -10,17 +10,11 @@ var T=THREE,W=Z.W,PI=Math.PI,sin=Math.sin,cos=Math.cos,max=Math.max,abs=Math.abs
 
 // Палитры костюмов: coat — куртка/камзол, pants — штаны (у девочки юбка), boots — кроссовки,
 // hat — кепка/такия, hatTop — козырёк/обод, trim — кант, orn — орнамент, bag — рюкзак/лента
+// Это запасной вид: он нужен, только если 3D-модель не загрузилась
 var SKIN_COL=[
- [{coat:'#1f9aa0',trim:'#ffd35a',pants:'#2b3a66',boots:'#e23b4e',hat:'#c8443a',hatTop:'#1d1d24',orn:'#b8322a',bag:'#ff9f1c'},
-  {coat:'#c8302a',trim:'#1d1d24',pants:'#24242c',boots:'#ffd35a',hat:'#1d1d24',hatTop:'#ffd35a',orn:'#ffd35a',bag:'#3a3a48'},
-  {coat:'#5a6476',trim:'#e8ecf5',pants:'#1d2233',boots:'#3a8de0',hat:'#3a8de0',hatTop:'#e8ecf5',orn:'#3a8de0',bag:'#22a86a'},
-  {coat:'#f0b42a',trim:'#fff6d0',pants:'#6e3a1e',boots:'#ffffff',hat:'#ffffff',hatTop:'#f0b42a',orn:'#c96a0a',bag:'#c8302a',glow:'#ffb020'}],
- [{coat:'#9a1f42',trim:'#ffd35a',pants:'#ff6a8a',boots:'#ffffff',hat:'#c8443a',hatTop:'#ffd35a',orn:'#ffd35a',bag:'#ff6a8a'},
-  {coat:'#1d3d7a',trim:'#ffffff',pants:'#5ec0f5',boots:'#5ec0f5',hat:'#1d3d7a',hatTop:'#ffffff',orn:'#5ec0f5',bag:'#ffffff'},
-  {coat:'#4a2a7a',trim:'#ffd35a',pants:'#b57bff',boots:'#2a1a40',hat:'#4a2a7a',hatTop:'#ffd35a',orn:'#ffd35a',bag:'#b57bff'},
-  {coat:'#f0b42a',trim:'#ffffff',pants:'#fff0b0',boots:'#f0b42a',hat:'#ffffff',hatTop:'#f0b42a',orn:'#c96a0a',bag:'#ff9f1c',glow:'#ffb020'}]
+ [{coat:'#1f9aa0',trim:'#ffd35a',pants:'#2b3a66',boots:'#e23b4e',hat:'#c8443a',hatTop:'#1d1d24',orn:'#b8322a',bag:'#ff9f1c'}],
+ [{coat:'#9a1f42',trim:'#ffd35a',pants:'#ff6a8a',boots:'#ffffff',hat:'#c8443a',hatTop:'#ffd35a',orn:'#ffd35a',bag:'#ff6a8a'}]
 ];
-Z.SKIN_COL=SKIN_COL;
 var SKINTONE='#f0c29a',HAIR=['#2a1a12','#1e120c'];
 
 /* --- Лица: текстура на сфере головы (перёд — u=0.25, экватор — середина) --- */

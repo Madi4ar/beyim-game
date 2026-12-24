@@ -17,10 +17,10 @@ Z.SETS=[
  {items:RF3, endless:false,spd:15,key:'mm_best_rf3',lang:1,lvl:3}
 ];
 
-// Скины: у каждого героя 4 костюма; 3-й и 4-й можно купить или получить за уровень игрока
+// Скины: первый у каждого героя — основной; платные можно купить, а с lvl — ещё и получить за уровень игрока
 Z.SKINS=[
- [{id:'b0',price:0},{id:'b1',price:300},{id:'b2',price:800,lvl:5},{id:'b3',price:1500,lvl:10}],
- [{id:'g0',price:0},{id:'g1',price:300},{id:'g2',price:800,lvl:5},{id:'g3',price:1500,lvl:10}]
+ [{id:'bp0',price:0},{id:'bp1',price:0},{id:'bk1',price:300},{id:'bk2',price:800,lvl:5},{id:'bk3',price:1500,lvl:10}],
+ [{id:'gp0',price:0},{id:'gk1',price:300},{id:'gk2',price:500},{id:'gk3',price:800,lvl:5},{id:'gk4',price:1500,lvl:10}]
 ];
 // Прокачка бустов: 5 ступеней, каждая +2 с
 Z.UPS={magnet:{base:8},shield:{base:15},x2:{base:10}};
@@ -45,7 +45,7 @@ Z.ACH=['first_run','first_fever','correct100','correct500','coins1000','combo10'
  'stars_all','streak7','first_skin','level5','level10','proverbs50'];
 
 var DEF={coins:0,xp:0,level:1,hero:0,map:0,lang:0,sfx:true,music:true,
- skins:{b0:1,g0:1},sel:[0,0],up:{magnet:0,shield:0,x2:0},startShield:0,
+ skins:{},sel:[0,0],roster:0,up:{magnet:0,shield:0,x2:0},startShield:0,
  daily:{date:'',list:[]},streak:{last:'',count:0},ach:{},
  stats:{runs:0,correct:0,fevers:0,coins:0,maxCombo:0,prov:{}},
  w:{},best:{},stars:{},tutorial:false,migrated:false};
@@ -73,6 +73,16 @@ function load(){
   var s=ls('mm_snd');if(s!==null)P.sfx=P.music=(s==='1');
   persist();
  }
+ if(P.roster!==3){migrateSkins(!!raw);P.roster=3;persist();}
+}
+// Состав костюмов изменился: выбранный костюм ищем по id, за убранные купленные возвращаем монеты
+function migrateSkins(had){
+ if(!had)return;
+ var was=P.roster===2?[['bp0','bp1'],['gp0']]:[['b0','b1','b2','b3','bp0','bp1'],['g0','g1','g2','g3','gp0']],
+  back={b1:300,b2:800,b3:1500,g1:300,g2:800,g3:1500};
+ for(var h=0;h<2;h++){var id=was[h][P.sel[h]],n=0;
+  Z.SKINS[h].forEach(function(s,i){if(s.id===id)n=i;});P.sel[h]=n;}
+ for(var k in back)if(P.skins[k]){P.coins+=back[k];delete P.skins[k];}
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
 
@@ -94,7 +104,7 @@ S.addXP=function(n){
 };
 
 /* --- Скины и прокачка --- */
-S.skinOwned=function(h,i){var sk=Z.SKINS[h][i];return !!P.skins[sk.id]||(sk.lvl&&P.level>=sk.lvl);};
+S.skinOwned=function(h,i){var sk=Z.SKINS[h][i];return !sk.price||!!P.skins[sk.id]||(sk.lvl&&P.level>=sk.lvl);};
 S.buySkin=function(h,i){var sk=Z.SKINS[h][i];if(S.skinOwned(h,i))return true;
  if(!S.spend(sk.price))return false;P.skins[sk.id]=1;S.ach('first_skin');persist();return true;};
 S.selectSkin=function(h,i){if(!S.skinOwned(h,i))return false;P.sel[h]=i;persist();return true;};
@@ -137,7 +147,7 @@ S.claimStreak=function(){
  P.streak.last=today();P.streak.count=c;
  var res={day:c,coins:Z.STREAK[c-1],skin:null};
  if(c===7){                              // сундук: монеты и случайный неоткрытый скин
-  var free=[];for(var h=0;h<2;h++)for(var i=1;i<4;i++)if(!S.skinOwned(h,i))free.push([h,i]);
+  var free=[];for(var h=0;h<2;h++)for(var i=0;i<Z.SKINS[h].length;i++)if(!S.skinOwned(h,i))free.push([h,i]);
   if(free.length){var f=free[(Math.random()*free.length)|0];P.skins[Z.SKINS[f[0]][f[1]].id]=1;res.skin=f;}
   S.ach('streak7');
  }

@@ -70,7 +70,7 @@ R.heroes=function(){
   '<div class="chips" style="margin-top:10px">';
  for(var k=0;k<2;k++)html+='<button class="chip'+(h===k?' on':'')+'" data-act="heroTab" data-v="'+k+'">'+Z.TX.heroName[P.lang][k]+'</button>';
  html+='</div><div style="flex:1"></div><div class="skins">';
- for(k=0;k<4;k++){var s=Z.SKINS[h][k],o=S.skinOwned(h,k),c=Z.SKIN_COL[h][k];
+ for(k=0;k<Z.SKINS[h].length;k++){var s=Z.SKINS[h][k],o=S.skinOwned(h,k),c=Z.SKIN_COL[h][k];
   html+='<button class="skin'+(k===i?' sel':'')+'" data-act="skin" data-v="'+k+'">'+(o?'':'<span class="lock">'+Z.ic('lock')+'</span>')+
    '<div class="sw" style="background:linear-gradient(135deg,'+c.coat+' 50%,'+(h?c.pants:c.hat)+' 50%)"></div>'+
    Z.TX.skinName[P.lang][h][k]+'<small>'+(P.hero===h&&P.sel[h]===k?L('selected'):o?L('owned'):coins(s.price))+'</small></button>';}
@@ -79,7 +79,12 @@ R.heroes=function(){
  else if(own)html+='<button class="btn btn-green" data-act="selSkin">'+L('select')+'</button>';
  else html+='<button class="btn btn-gold"'+(P.coins<sk.price?' disabled':'')+' data-act="buySkin">'+L('buy')+' '+coins(sk.price)+'</button>'+
   (sk.lvl?'<span class="hud-small" style="align-self:center;margin-left:8px">'+Lf('orLvl',sk.lvl)+'</span>':'');
+ var strip=$('heroes').querySelector('.skins'),sl=strip&&R.heroes.h===h?strip.scrollLeft:-1;R.heroes.h=h;
  $('heroes').innerHTML=html+'</div>';
+ strip=$('heroes').querySelector('.skins');var on=strip.children[i];
+ if(sl>=0)strip.scrollLeft=sl;                                  // лента не прыгает при выборе
+ if(sl<0||on.offsetLeft<strip.scrollLeft||on.offsetLeft+on.offsetWidth>strip.scrollLeft+strip.clientWidth)
+  strip.scrollLeft=on.offsetLeft-(strip.clientWidth-on.offsetWidth)/2;
 };
 
 // Иконка буста: цветной круг с глифом Lucide
