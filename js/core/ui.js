@@ -12,7 +12,7 @@ var SET_IC=[Z.ic('infinity'),'1','2','3'];
 var ACH_IC={first_run:'footprints',first_fever:'flame',correct100:'check-check',correct500:'graduation-cap',coins1000:'coins',combo10:'zap',stars_all:'sparkles',streak7:'calendar-check',first_skin:'shirt',level5:'award',level10:'crown',proverbs50:'scroll-text'};
 
 /* === ЭКРАНЫ === */
-var SCREENS=['menu','modes','heroes','shop','missions','over'];
+var SCREENS=['menu','modes','heroes','maps','shop','missions','over'];
 U.cur='';
 U.show=function(name){
  for(var i=0;i<SCREENS.length;i++)$(SCREENS[i]).classList.toggle('hidden',SCREENS[i]!==name);
@@ -27,7 +27,7 @@ R.menu=function(){
  var need=S.xpNeed(P.level),un=S.unclaimed(),pend=S.streakPending();
  $('menu').innerHTML=
  '<div class="topbar">'+
-  '<div class="pill lvl-badge"><div class="lvl-num">'+P.level+'</div><div><div style="font-size:13px">'+L('lvl')+'</div><div class="xpbar"><i style="width:'+Math.round(P.xp/need*100)+'%"></i></div></div></div>'+
+  '<button class="pill lvl-badge" data-act="level"><span class="lvl-num">'+P.level+'</span><span><span class="lvl-t">'+L('lvl')+'</span><span class="xpbar"><i style="width:'+Math.round(P.xp/need*100)+'%"></i></span></span></button>'+
   '<div class="grow"></div>'+
   '<div class="pill">'+coins(P.coins)+'</div>'+
   '<div class="pill streak-flame" title="'+L('streak')+'">'+Z.ic('flame')+''+(P.streak.count||0)+'</div>'+
@@ -35,14 +35,14 @@ R.menu=function(){
  '</div>'+
  '<div class="logo"><h1>'+L('title')+'</h1><div class="orn"></div></div>'+
  '<div class="menu-bottom">'+
-  '<div class="chips"><button class="chip'+(P.lang===0?' on':'')+'" data-act="lang" data-v="0">ҚАЗ</button><button class="chip'+(P.lang===1?' on':'')+'" data-act="lang" data-v="1">РУС</button>'+
-  '<span style="width:10px"></span><button class="chip'+(P.map===0?' on':'')+'" data-act="map" data-v="0">'+L('map0')+'</button><button class="chip'+(P.map===1?' on':'')+'" data-act="map" data-v="1">'+L('map1')+'</button></div>'+
+  '<div class="chips"><button class="chip'+(P.lang===0?' on':'')+'" data-act="lang" data-v="0">ҚАЗ</button><button class="chip'+(P.lang===1?' on':'')+'" data-act="lang" data-v="1">РУС</button></div>'+
   '<button class="btn btn-gold btn-big shine pulse" data-act="toModes">'+Z.ic('play')+''+L('play')+'</button>'+
   '<div class="nav">'+
    '<button class="btn" data-act="go" data-v="heroes"><b>'+Z.ic('shirt')+'</b>'+L('heroes')+'</button>'+
+   '<button class="btn btn-violet" data-act="go" data-v="maps"><b>'+Z.ic('map')+'</b>'+L('maps')+'</button>'+
    '<button class="btn btn-green" data-act="go" data-v="shop"><b>'+Z.ic('shopping-cart')+'</b>'+L('shop')+'</button>'+
    '<button class="btn btn-red" data-act="go" data-v="missions">'+(un||pend?'<span class="badge">'+(un+(pend?1:0))+'</span>':'')+'<b>'+Z.ic('target')+'</b>'+L('missions')+'</button>'+
-   '<button class="btn btn-glass" data-act="help"><b>'+Z.ic('circle-help')+'</b>'+L('help')+'</button>'+
+   '<button class="btn btn-glass nav-help" data-act="help"><b>'+Z.ic('circle-help')+'</b>'+L('help')+'</button>'+
   '</div>'+
  '</div>';
 };
@@ -87,6 +87,16 @@ R.heroes=function(){
   strip.scrollLeft=on.offsetLeft-(strip.clientWidth-on.offsetWidth)/2;
 };
 
+// Карты: нажатие на карточку сразу меняет карту на фоне
+R.maps=function(){
+ var h='<div class="topbar"><button class="btn btn-sm btn-glass" data-act="go" data-v="menu">'+Z.ic('arrow-left')+''+L('back')+'</button></div>'+
+  '<div class="mode-wrap"><h2 class="screen-title">'+L('mapT')+'</h2><div class="map-grid scroll">';
+ for(var i=0;i<2;i++){var on=P.map===i;
+  h+='<button class="map-card'+(on?' sel':'')+'" data-act="map" data-v="'+i+'" aria-pressed="'+on+'"><img src="img/ui/map'+i+'.jpg" alt="" draggable="false">'+
+   '<span class="mp-in"><span><b>'+L('map'+i)+'</b><small>'+Z.TX.mapD[i][P.lang]+'</small></span><i class="mp-ok">'+(on?Z.ic('check'):'')+'</i></span></button>';}
+ $('maps').innerHTML=h+'</div><button class="btn btn-gold btn-big" data-act="toModes">'+Z.ic('play')+''+L('play')+'</button></div>';
+};
+
 // Иконка буста: цветной круг с глифом Lucide
 function pw(k,cls){return '<span class="pw'+(cls?' '+cls:'')+'" style="--c:'+Z.W.PCOL[k]+'">'+(k==='x2'?'<b>×2</b>':Z.ic(k))+'</span>';}
 R.shop=function(){
@@ -127,6 +137,18 @@ U.modal=function(html,cb){$('modalCard').innerHTML=html;$('modal').classList.rem
 U.closeModal=function(){$('modal').classList.add('hidden');modalCb=null;};
 U.modalOpen=function(){return !$('modal').classList.contains('hidden');};
 function toggles(){return '<div class="toggles"><button class="chip'+(P.sfx?' on':'')+'" data-act="tSfx">'+Z.ic('volume-2')+''+L('sound')+'</button><button class="chip'+(P.music?' on':'')+'" data-act="tMus">'+Z.ic('music')+''+L('music')+'</button></div>';}
+// Что такое уровень: сколько осталось, как получить опыт и какие награды впереди
+U.level=function(){
+ var need=S.xpNeed(P.level),h='<h2 class="lv-h"><span class="lvl-num">'+P.level+'</span>'+Lf('lvN',P.level)+'</h2>'+
+  '<div class="bar lv-bar"><i style="width:'+Math.round(P.xp/need*100)+'%"></i><b>'+P.xp+' / '+need+'</b></div><p>'+Lf('lvLeft',need-P.xp)+'</p>'+
+  '<div class="lv-t">'+L('lvHow')+'</div>';
+ ['check-check','zap','footprints'].forEach(function(ic,i){h+='<div class="lv-row"><span class="lv-ic">'+Z.ic(ic)+'</span><span>'+Z.TX.lvH[i][P.lang]+'</span></div>';});
+ h+='<div class="lv-t">'+L('lvGive')+'</div><div class="lv-row"><span class="lv-ic g">'+Z.ic('coins')+'</span><span>'+Lf('lvNext',P.level+1)+'</span>'+coins('+'+50*(P.level+1))+'</div>';
+ var by={};Z.SKINS.forEach(function(a,hh){a.forEach(function(s,i){if(s.lvl)(by[s.lvl]=by[s.lvl]||[]).push(Z.TX.skinName[P.lang][hh][i]);});});
+ Object.keys(by).forEach(function(n){var got=P.level>=+n;
+  h+='<div class="lv-row"><span class="lv-ic '+(got?'ok':'g')+'">'+Z.ic(got?'check':'shirt')+'</span><span>'+Lf('lvSkin',n)+'<small>'+by[n].join(', ')+'</small></span></div>';});
+ U.modal(h+'<div class="btns"><button class="btn btn-gold" data-act="close">'+L('ok')+'</button></div>');
+};
 U.settings=function(){U.modal('<h2>'+Z.ic('settings')+'</h2>'+toggles()+'<div class="btns"><button class="btn btn-gold" data-act="help">'+Z.ic('circle-help')+''+L('help')+'</button><button class="btn" data-act="close">'+L('ok')+'</button></div>');};
 U.help=function(){var h='<h2>'+L('helpT')+'</h2><ul class="help-list">';
  Z.TX.h.forEach(function(x,i){h+='<li data-i="'+(i+1)+'">'+x[P.lang]+'</li>';});
@@ -179,7 +201,7 @@ U.banner=function(q,state,ans){   // state: 'q' — вопрос, 'ok'/'bad' —
 var comboEl=$('combo');
 U.combo=function(n,mult){if(n<2){comboEl.classList.add('hidden');return;}
  comboEl.classList.remove('hidden');comboEl.textContent=L('combo')+' '+n+(mult>1?'  ×'+mult:'');bump(comboEl);};
-U.fever=function(v,on){$('feverFill').style.width=Math.round(Math.min(1,v)*100)+'%';$('feverBar').classList.toggle('on',!!on);};
+U.fever=function(v,on){var t=L('fever').replace('!','');if($('feverTxt').textContent!==t)$('feverTxt').textContent=t;$('feverFill').style.width=Math.round(Math.min(1,v)*100)+'%';$('feverBar').classList.toggle('on',!!on);};
 var boostEls={};
 U.boosts=function(list){   // [{k,p}] p — доля оставшегося времени
  var box=$('boosts'),seen={};
@@ -241,6 +263,7 @@ document.addEventListener('click',function(e){
   case 'start':var si=+v;if(!S.unlocked(si)){U.toast('lock',L('locked'));break;}U.closeModal();G.start(si);break;
   case 'again':G.start(G.lastSet);break;
   case 'settings':U.settings();break;
+  case 'level':U.level();break;
   case 'help':U.help();break;
   case 'close':U.closeModal();break;
   case 'tSfx':P.sfx=!P.sfx;S.persist();b.classList.toggle('on',P.sfx);break;
