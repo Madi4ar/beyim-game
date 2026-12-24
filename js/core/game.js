@@ -152,14 +152,14 @@ G.quit=function(){A.musicStop();U.hud(false);G.toIdle();U.show('modes');};
 G.playing=function(){return mode==='play'||mode==='count'||mode==='pause';};
 G.toIdle=function(){if(mode==='menu')return;mode='menu';clearObjs();gate.on=false;gate.g.visible=false;U.hud(false);
  A.feverMode=false;pl.x=0;pl.y=0;pl.lane=1;useHero(P.hero,P.sel[P.hero]);};
-function die(){mode='dying';run.tsT=1;run.deadT=1.1;gate.on=false;gate.g.visible=false;A.duck(true);U.banner(null);U.hint(null);}
+function die(){mode='dying';run.deadSpd=run.speed;run.tsT=1;run.deadT=1.1;gate.on=false;gate.g.visible=false;A.duck(true);U.banner(null);U.hint(null);}
 function afterDeath(){
  var st=Z.SETS[run.si],cost=Z.CONTINUE_PRICE;
  if(st.endless&&!run.continued&&run.correct>0){
   mode='offer';
   U.offerContinue(cost,P.coins+run.coins>=cost,function(yes){
    if(yes){var fromRun=min(run.coins,cost);run.coins-=fromRun;if(cost-fromRun>0)S.spend(cost-fromRun);
-    run.continued=true;run.lives=1;pl.invul=2.5;pl.hurt=0;U.hearts(1);U.coins(run.coins);
+    run.continued=true;run.lives=1;run.speed=run.deadSpd;run.ts=run.tsT=1;pl.invul=2.5;pl.hurt=0;U.hearts(1);U.coins(run.coins);
     for(var i=0;i<live.length;i++)if(live[i].on&&live[i].z>-40)kill(live[i]);
     mode='play';run.fbT=.5;A.duck(false);A.go();}
    else finish(false);});
