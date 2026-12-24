@@ -1,0 +1,3 @@
+click, select, ok, buy, bad — Interface Sounds; win, lose, level, fever, combo, power — Music Jingles.
+Автор: Kenney (www.kenney.nl), лицензия CC0. Звёзды img/ui — UI Pack, Kenney, CC0.
+coin, hit, batyr_jump, zhuyrik_jump — сжатые копии файлов из папки sound.

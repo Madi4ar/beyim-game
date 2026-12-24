@@ -85,8 +85,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .mode-card p{margin:2px 0 0;font-size:14px;opacity:.92}
 .mode-card .stars{margin-left:auto;display:flex;gap:2px}
 .mode-card.locked{filter:grayscale(.85) brightness(.75)}
-.star{width:22px;height:22px;background:rgba(255,255,255,.3);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.star.on{background:var(--gold)}
+.star{width:24px;height:23px;background:url(../img/ui/star-off.svg) center/contain no-repeat;opacity:.55}
+.star.on{background-image:url(../img/ui/star.svg);opacity:1}
 .path{display:flex;flex-direction:column;gap:12px;width:min(520px,100%)}
 .path-title{font-size:15px;opacity:.85;margin:6px 0 -4px 8px}
 
@@ -206,9 +206,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #over .panel{width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;text-align:center;overflow:hidden}
 #over h2{margin:0;font-size:30px}
 .big-stars{display:flex;justify-content:center;gap:6px;margin:6px 0}
-.big-stars .star{width:58px;height:58px;background:#d5dde8;transform:scale(0)}
+.big-stars .star{width:62px;height:58px;transform:scale(0)}
 .big-stars .star.show{animation:starIn .45s cubic-bezier(.2,1.8,.4,1) forwards}
-.big-stars .star.on{background:linear-gradient(#fff6a8,#ffd84d 50%,#ff9f1c)}
 .big-stars .star:nth-child(2){margin-top:-12px}
 @keyframes starIn{to{transform:scale(1)}}
 .score-big{font-size:46px;font-weight:900;color:var(--ink);line-height:1.05}

@@ -15,8 +15,11 @@ A.ensure=function(){
 /* --- Файлы: HTMLAudio работает и при открытии index.html с диска; у частых звуков пул копий --- */
 var F={};
 function file(k,name,vol,n){var p=[];for(var i=0;i<n;i++){var a=new Audio('sound/'+name);a.preload='auto';a.volume=vol;p.push(a);}F[k]={p:p,i:0};}
-file('coin','coin.wav',.35,6);file('hit','hit.wav',.8,2);file('fail','fail.wav',.75,1);file('win','victory.wav',.7,1);
-file('bjump','batyr_jump.wav',.7,2);file('zjump','zhuyrik_jump.wav',.7,2);
+file('coin','ui/coin.mp3',.35,6);file('hit','ui/hit.mp3',.8,2);file('fail','ui/lose.mp3',.6,1);file('win','ui/win.mp3',.6,1);
+file('bjump','ui/batyr_jump.mp3',.7,2);file('zjump','ui/zhuyrik_jump.mp3',.7,2);
+file('click','ui/click.wav',.35,3);file('select','ui/select.wav',.3,3);file('buy','ui/buy.wav',.4,2);
+file('ok','ui/ok.wav',.45,2);file('bad','ui/bad.wav',.45,2);file('combo','ui/combo.mp3',.5,2);
+file('power','ui/power.mp3',.45,2);file('fever','ui/fever.mp3',.5,1);file('level','ui/level.mp3',.55,1);
 file('bcheer','batyr_cheer.mp3',.9,1);file('zcheer','zhuyrik_cheer.mp3',.9,1);
 function play(k){if(!P.sfx)return;var s=F[k];if(!s)return;var a=s.p[s.i];s.i=(s.i+1)%s.p.length;
  try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
@@ -40,21 +43,21 @@ function noise(t0,dur,vol,freq,dest,force){
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  s.connect(f);f.connect(g);g.connect(dest||sfxGain);s.start(t);s.stop(t+dur+.02);
 }
-A.ok=function(){tone(660,660,0,.1,'triangle',.22);tone(990,990,.08,.18,'triangle',.2);};
-A.combo=function(){[660,880,1100,1320].forEach(function(f,i){tone(f,f,i*.07,i===3?.24:.09,'triangle',.18);});};
-A.bad=function(){tone(220,90,0,.32,'sawtooth',.16);};
+A.ok=function(){play('ok');};
+A.combo=function(){play('combo');};
+A.bad=function(){play('bad');};
 A.move=function(){tone(420,640,0,.06,'sine',.07);};
 A.slide=function(){noise(0,.28,.25,900);};
 A.tick=function(){tone(660,660,0,.1,'square',.07);};
 A.go=function(){tone(880,1320,0,.3,'triangle',.2);};
-A.select=function(){tone(520,880,0,.12,'triangle',.14);};
-A.click=function(){tone(700,500,0,.05,'sine',.08);};
+A.select=function(){play('select');};
+A.click=function(){play('click');};
 A.star=function(n){var f=880+n*220;tone(f,f,0,.2,'triangle',.14);};
-A.power=function(){[523,659,784,1046].forEach(function(f,i){tone(f,f*1.01,i*.05,.14,'square',.06);});};
+A.power=function(){play('power');};
 A.shieldBreak=function(){noise(0,.25,.35,2500);tone(1200,300,0,.25,'triangle',.12);};
-A.fever=function(){[440,554,659,880,1108].forEach(function(f,i){tone(f,f,i*.06,.2,'sawtooth',.07);});};
-A.levelUp=function(){[523,659,784,1046,1318].forEach(function(f,i){tone(f,f,i*.09,.25,'triangle',.16);});};
-A.buy=function(){tone(988,988,0,.08,'square',.08);tone(1318,1318,.08,.2,'square',.08);};
+A.fever=function(){play('fever');};
+A.levelUp=function(){play('level');};
+A.buy=function(){play('buy');};
 A.coin=function(){play('coin');};
 A.hit=function(){play('hit');};
 A.jump=function(h){play(h===0?'bjump':'zjump');};
