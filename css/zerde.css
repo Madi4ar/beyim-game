@@ -118,6 +118,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .skin .sw{width:42px;height:42px;border-radius:50%;margin:0 auto 4px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
 .skin .lock{position:absolute;top:4px;right:6px;font-size:14px}
 .skin small{display:block;color:#5a6b80;font-size:12px}
+/* вкладки «Батыр / Жүйрік қыз» — сразу над костюмами */
+.hero-tabs{display:flex;gap:4px;width:min(360px,100%);margin:0 auto 8px;padding:4px;border-radius:999px;background:rgba(14,26,58,.72);border:1.5px solid var(--line)}
+.hero-tab{flex:1;min-height:44px;padding:0 10px;border-radius:999px;font-size:16px;font-weight:900}
+.hero-tab.on{background:linear-gradient(#fff3c4,#ffc94d);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .hero-actions{display:flex;justify-content:center;margin-top:10px;min-height:56px}
 .shop-list{display:flex;flex-direction:column;gap:10px;width:min(560px,100%);margin:10px auto 0}
 .up-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);color:var(--ink);border-radius:20px;padding:10px 12px}
@@ -329,3 +333,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .lv-ic{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(#7fc8ff,#3a8de0)}
 .lv-ic.g{background:linear-gradient(#ffd166,#ff9f1c)}
 .lv-ic.ok{background:linear-gradient(#8be07a,#3fae4a)}
+@media (max-height:560px) and (orientation:landscape){
+ .hero-tabs,.skins,.hero-actions{width:56%;margin-left:auto;margin-right:0}
+ .hero-actions{margin-top:4px}
+}
+/* список категорий: место под тень последней карточки; на низком экране верх не обрезается */
+#modes .mode-wrap{justify-content:flex-start;padding:4px 14px 28px;margin:0 -14px}
+#modes .mode-wrap::before,#modes .mode-wrap::after{content:"";flex:1 0 0;margin-bottom:-16px}
+#modes .mode-wrap::after{margin:-16px 0 0}
+#modes .mode-card{flex:none}
+.map-grid{padding-bottom:14px}
