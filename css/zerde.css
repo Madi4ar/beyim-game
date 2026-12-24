@@ -1,3 +1,6 @@
+/* Ruslan Display (лицензия OFL, fonts/OFL.txt) — только для названия игры */
+@font-face{font-family:'Ruslan Display';src:url(../fonts/ruslan-cyrillic.woff2) format('woff2');font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Ruslan Display';src:url(../fonts/ruslan-latin.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF}
 :root{--ink:#1d3557;--navy:#0e1a3a;--gold:#ffd84d;--gold2:#ff9f1c;--gold3:#c96a0a;--blue:#3a8de0;--blue2:#22609e;
  --green:#3fae4a;--green2:#2a7a32;--red:#e0403a;--glass:rgba(12,24,52,.55);--line:rgba(255,255,255,.28);
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
@@ -59,10 +62,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .xpbar{width:110px;height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
 .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#7ad860,#d8ff7a);border-radius:9px}
 .logo{text-align:center;margin:1vh 0 auto;pointer-events:none!important}
-.logo h1{margin:0;font-size:clamp(44px,12vw,84px);font-weight:900;letter-spacing:1px;line-height:1;
- background:linear-gradient(#fff6a8,#ffd84d 45%,#ff9f1c);-webkit-background-clip:text;background-clip:text;color:transparent;
+.logo h1{margin:0;font-family:'Ruslan Display',Nunito,sans-serif;font-size:clamp(48px,13.5vw,96px);font-weight:400;letter-spacing:1px;line-height:.92;
+ background:linear-gradient(#fff6a8 5%,#ffd84d 40%,#ff9f1c 85%);-webkit-background-clip:text;background-clip:text;color:transparent;
  filter:drop-shadow(0 4px 0 #14254d) drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:float 3s ease-in-out infinite}
-.logo .orn{height:12px;margin:8px auto 0;width:min(320px,70vw);background:repeating-linear-gradient(45deg,#e0403a 0 8px,transparent 8px 16px),linear-gradient(#ffd84d,#ffd84d);
+.logo .orn{height:12px;margin:2px auto 0;width:min(320px,70vw);background:repeating-linear-gradient(45deg,#e0403a 0 8px,transparent 8px 16px),linear-gradient(#ffd84d,#ffd84d);
  -webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);border-radius:6px;opacity:.9}
 @keyframes float{50%{transform:translateY(-6px)}}
 .menu-bottom{display:flex;flex-direction:column;align-items:center;gap:14px}
