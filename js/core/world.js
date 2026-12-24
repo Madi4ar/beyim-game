@@ -531,7 +531,7 @@ W.makePower=function(k){var g=new T.Group();
  g.userData.ring=ring;g.userData.icon=ic;W.shadow(.9,.9,g);g.userData.kind=k;return g;};
 
 // Ворота: арка с орнаментом и три таблички-слова над дорожками
-var SCOL=[['#ff8a5c','#e0502e'],['#5ec0f5','#2383c9'],['#7ad860','#3f9e33']];
+var SCOL=[['#b78bff','#7a45dc'],['#6db8ff','#2f7fe0'],['#4fd6e6','#1296ad']];
 W.makeGate=function(){
  var g=new T.Group(),postM=mat('#6e4426'),capM=mat('#ffd35a',{e:'#a06000',ei:.3});
  box(.36,4.8,.36,postM,-4,2.4,0,g);box(.36,4.8,.36,postM,4,2.4,0,g);

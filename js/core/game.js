@@ -355,7 +355,10 @@ function updateCamera(dt){
  if(view==='run'){
   tp.set(pl.x*.55,(portrait?3.7:3.2)+pl.y*.35,portrait?6.8:6);tl.set(pl.x*.75,1.1+pl.y*.25,-8);
   if(mode==='play'||mode==='dying')fov+=(run.speed-11)*.35+(run.feverT>0?7:0)-(run.slow?7:0);
- }else if(view==='heroes'){tp.set(0,1.25,portrait?4.6:3.4);tl.set(0,portrait?.75:1,0);}
+ }else if(view==='heroes'){                    // герой не должен прятаться за вкладками и костюмами
+  if(portrait){tp.set(0,1.25,4.6);tl.set(0,.75,0);}
+  else if(innerHeight<=560){tp.set(1.15,1.2,3.6);tl.set(1.15,.95,0);}      // телефон набок: герой слева, костюмы справа
+  else{tp.set(0,1.25,4.7);tl.set(0,.5,0);}}
  else if(view==='over'){tp.set(1.1,1.5,portrait?5.2:3.8);tl.set(0,portrait?.7:1.1,0);}
  else{tp.set(1.1,1.45,portrait?4.3:4);tl.set(-.15,portrait?.55:1.1,0);}
  camPos.lerp(tp,k);camLook.lerp(tl,k);

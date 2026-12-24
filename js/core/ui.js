@@ -67,15 +67,15 @@ U.hp={h:0,i:0};
 R.heroes=function(){
  var h=U.hp.h,i=U.hp.i,sk=Z.SKINS[h][i],own=S.skinOwned(h,i),sel=P.hero===h&&P.sel[h]===i;
  var html='<div class="topbar"><button class="btn btn-sm btn-glass" data-act="heroBack">'+Z.ic('arrow-left')+''+L('back')+'</button><div class="grow"></div><div class="pill">'+coins(P.coins)+'</div></div>'+
-  '<div class="chips" style="margin-top:10px">';
- for(var k=0;k<2;k++)html+='<button class="chip'+(h===k?' on':'')+'" data-act="heroTab" data-v="'+k+'">'+Z.TX.heroName[P.lang][k]+'</button>';
- html+='</div><div style="flex:1"></div><div class="skins">';
+  '<div style="flex:1"></div><div class="hero-tabs" role="tablist">';
+ for(var k=0;k<2;k++)html+='<button class="hero-tab'+(h===k?' on':'')+'" role="tab" aria-selected="'+(h===k)+'" data-act="heroTab" data-v="'+k+'">'+Z.TX.heroName[P.lang][k]+'</button>';
+ html+='</div><div class="skins">';
  for(k=0;k<Z.SKINS[h].length;k++){var s=Z.SKINS[h][k],o=S.skinOwned(h,k),c=Z.SKIN_COL[h][k];
   html+='<button class="skin'+(k===i?' sel':'')+'" data-act="skin" data-v="'+k+'">'+(o?'':'<span class="lock">'+Z.ic('lock')+'</span>')+
    '<div class="sw" style="background:linear-gradient(135deg,'+c.coat+' 50%,'+(h?c.pants:c.hat)+' 50%)"></div>'+
    Z.TX.skinName[P.lang][h][k]+'<small>'+(P.hero===h&&P.sel[h]===k?L('selected'):o?L('owned'):coins(s.price))+'</small></button>';}
  html+='</div><div class="hero-actions">';
- if(sel)html+='<button class="btn btn-green" disabled>'+Z.ic('check')+''+L('selected')+'</button>';
+ if(sel)html+='<button class="btn btn-green" data-act="heroBack">'+Z.ic('check')+''+L('selected')+'</button>';
  else if(own)html+='<button class="btn btn-green" data-act="selSkin">'+L('select')+'</button>';
  else html+='<button class="btn btn-gold"'+(P.coins<sk.price?' disabled':'')+' data-act="buySkin">'+L('buy')+' '+coins(sk.price)+'</button>'+
   (sk.lvl?'<span class="hud-small" style="align-self:center;margin-left:8px">'+Lf('orLvl',sk.lvl)+'</span>':'');
@@ -270,8 +270,8 @@ document.addEventListener('click',function(e){
   case 'tMus':P.music=!P.music;S.persist();b.classList.toggle('on',P.music);if(G.playing())(P.music?A.musicStart:A.musicStop)();break;
   case 'heroTab':U.hp.h=+v;U.hp.i=P.sel[+v];G.preview(U.hp.h,U.hp.i);A.select();R.heroes();break;
   case 'skin':U.hp.i=+v;G.preview(U.hp.h,U.hp.i);A.select();R.heroes();break;
-  case 'selSkin':if(S.selectSkin(U.hp.h,U.hp.i)){P.hero=U.hp.h;S.persist();G.preview(P.hero,P.sel[P.hero]);G.celebrate();}R.heroes();break;
-  case 'buySkin':if(S.buySkin(U.hp.h,U.hp.i)){A.buy();S.selectSkin(U.hp.h,U.hp.i);P.hero=U.hp.h;S.persist();G.celebrate();U.flushAch();}else U.toast('coins',L('noCoins'));R.heroes();break;
+  case 'selSkin':if(S.selectSkin(U.hp.h,U.hp.i)){P.hero=U.hp.h;S.persist();G.preview(P.hero,P.sel[P.hero]);U.show('menu');G.celebrate();}break;       // выбрал — сразу в меню к кнопке «Играть»
+  case 'buySkin':if(S.buySkin(U.hp.h,U.hp.i)){A.buy();S.selectSkin(U.hp.h,U.hp.i);P.hero=U.hp.h;S.persist();G.preview(P.hero,P.sel[P.hero]);U.show('menu');G.celebrate();U.flushAch();}else U.toast('coins',L('noCoins'));break;
   case 'heroBack':G.preview(P.hero,P.sel[P.hero]);U.show('menu');break;
   case 'buyUp':if(S.buyUp(v))A.buy();R.shop();break;
   case 'buyStart':if(S.spend(Z.START_SHIELD_PRICE)){P.startShield++;S.persist();A.buy();}R.shop();break;
