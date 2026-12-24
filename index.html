@@ -11,11 +11,60 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/zerde.css">
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="gl"></canvas>
+<div id="flash"></div>
+<div id="vignette"></div>
+
+<!-- Игровой HUD -->
+<div id="hud" class="hidden">
+ <div id="banner"><div id="bannerText"></div></div>
+ <div id="hudRow">
+  <div class="hud-col">
+   <div id="hearts" class="pill"></div>
+   <div id="coinPill" class="pill"><i class="ic-coin"></i><b id="coinNum">0</b></div>
+   <div id="progress" class="hud-small"></div>
+  </div>
+  <div id="combo" class="hidden"></div>
+  <div class="hud-col right">
+   <div id="scorePill" class="pill"><i class="ic-star"></i><b id="scoreNum">0</b></div>
+   <div id="bestTxt" class="hud-small"></div>
+  </div>
+ </div>
+ <div id="feverBar"><div id="feverFill"></div><span>FEVER</span></div>
+ <div id="boosts"></div>
+ <button id="pauseBtn" class="icon-btn" aria-label="pause"></button>
+ <div id="countdown"></div>
+ <div id="hint" class="hidden"></div>
+</div>
+<div id="floats"></div>
+
+<!-- Экраны (наполняются из ui.js) -->
+<section id="menu" class="screen hidden"></section>
+<section id="modes" class="screen hidden"></section>
+<section id="heroes" class="screen hidden"></section>
+<section id="shop" class="screen hidden"></section>
+<section id="missions" class="screen hidden"></section>
+<section id="over" class="screen hidden"></section>
+<div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
+<div id="toasts"></div>
+
+<div id="nogl" class="modal hidden"><div class="card"><p id="noglText"></p><a class="btn btn-gold" href="classic.html" id="noglLink"></a></div></div>
+
+<script src="js/lib/three.min.js"></script>
+<script src="js/lib/GLTFLoader.js"></script>
 <script src="js/data.js"></script>
-<script src="js/game.js"></script>
+<script src="js/core/save.js"></script>
+<script src="js/core/i18n.js"></script>
+<script src="js/core/icons.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/models/scenery.js"></script>
+<script src="js/core/world.js"></script>
+<script src="js/core/hero.js"></script>
+<script src="js/core/hero-models.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/game.js"></script>
 </body>
 </html>
