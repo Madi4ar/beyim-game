@@ -343,3 +343,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #modes .mode-wrap::after{margin:-16px 0 0}
 #modes .mode-card{flex:none}
 .map-grid{padding-bottom:14px}
+/* награды во время забега — снизу, над шкалой «Желдей»; на широком экране — в правом углу, чтобы не закрыть героя */
+#toasts.run{top:auto;bottom:calc(68px + var(--sb));width:min(300px,78%)}
+#toasts.run .toast{padding:6px 14px;border-radius:15px;font-size:14px;line-height:1.2;animation:toastUp 2.2s forwards}
+#toasts.run .toast b .lc{width:24px;height:24px}
+@keyframes toastUp{0%{transform:translateY(160%);opacity:0}10%,86%{transform:none;opacity:1}100%{transform:translateY(160%);opacity:0}}
+@media (min-aspect-ratio:1/1){#toasts.run{left:auto;right:calc(14px + var(--sr,0px));bottom:calc(42px + var(--sb));transform:none;width:min(300px,30%)}}

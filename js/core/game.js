@@ -227,7 +227,7 @@ function collide(o,dt){
  var d=o.def,zo=abs(o.z)<d.len+.35,xo=abs(pl.x-o.x)<OB_W[o.kind]+.33;
  var top=pl.y+(pl.slide>0?.75:1.55),yo=pl.y<d.y0+d.h&&top>d.y0;
  if(o.side>0)o.side-=dt;
- if(zo&&xo&&yo){if(o.zp&&!o.xp)hitSide(o);else hitFront(o);}
+ if(zo&&xo&&yo){if(o.zp&&!o.xp&&run.feverT<=0)hitSide(o);else hitFront(o);}
  o.zp=zo;o.xp=xo;
 }
 function pickup(o){
@@ -279,7 +279,7 @@ function updatePlay(dt){
  if(mode!=='play'&&mode!=='dying')return scroll;
  // таймеры бустов и Fever
  ['magnet','x2','shield'].forEach(function(k){if(run[k]>0)run[k]-=dt;});
- if(run.feverT>0){run.feverT-=dt;if(run.feverT<=0){A.feverMode=false;}}
+ if(run.feverT>0){run.feverT-=dt;if(run.feverT<=0){A.feverMode=false;pl.invul=Math.max(pl.invul,1);}}      // секунда защиты после «Желдей»
  if(mode==='play'){
   run.speed=min(MAXSPD,run.speed+ACC*dt);A.tempo=(1+(run.speed-10)/40)*(run.tut>=3?.7+.3*run.ts:1);
   tutorial(scroll);
@@ -344,7 +344,7 @@ function updateHero(dt){
  if(mode!=='pause')hero.update(dt,{mode:md,ph:pl.ph,t:tAll,flip:runSt&&pl.flipOn?pl.flip:0,roll:pl.slide>0?min(1,(1-pl.slide/SLIDE_T)*1.15):0,lean:runSt?pl.vx/12:0});
  hero.root.visible=!(pl.invul>0&&mode==='play'&&Math.sin(tAll*40)>0);
  pShadow.position.set(pl.x,.03,0);var sh=1.1/(1+pl.y*.5);pShadow.scale.set(sh,1,sh);
- shieldBub.visible=runSt&&(run.shield>0||run.feverT>0);
+ shieldBub.visible=runSt&&(run.shield>0||run.feverT>1.5||run.feverT>0&&Math.sin(run.feverT*26)>-.2);    // под конец «Желдей» мигает
  if(shieldBub.visible){shieldBub.position.set(pl.x,pl.y+.95,0);shieldBub.material.color.set(run.feverT>0?'#ffd84d':'#5ec0f5');
   shieldBub.material.opacity=.18+Math.sin(tAll*6)*.06;shieldBub.scale.setScalar(1+Math.sin(tAll*5)*.03);}
 }
