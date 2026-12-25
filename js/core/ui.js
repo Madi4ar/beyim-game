@@ -180,7 +180,7 @@ U.dailyCheck=function(){
 
 /* === HUD === */
 var hud=$('hud'),banner=$('banner'),bannerText=$('bannerText');
-U.hud=function(on){hud.classList.toggle('hidden',!on);if(on)U.layout();};
+U.hud=function(on){hud.classList.toggle('hidden',!on);$('toasts').classList.toggle('run',!!on);if(on)U.layout();};
 U.layout=function(){var b=banner.offsetTop+banner.offsetHeight;hud.style.setProperty('--hudTop',(banner.classList.contains('hide')?Math.max(10,b-banner.offsetHeight):b+8)+'px');};
 U.hearts=function(n,lost){var h='';for(var i=0;i<3;i++)h+='<i class="heart'+(i<n?(n===1?' beat':''):' off')+(i===lost?' lost':'')+'"></i>';$('hearts').innerHTML=h;};
 var lastC=-1,lastS=-1;
@@ -220,8 +220,11 @@ U.float=function(txt,x,y,color,size){var d=document.createElement('div');d.class
 var flash=$('flash');
 U.flash=function(rgb,a){flash.style.transition='none';flash.style.background='radial-gradient(ellipse at center,rgba('+rgb+',0) 40%,rgba('+rgb+','+(a||.55)+') 100%)';
  flash.style.opacity=1;void flash.offsetWidth;flash.style.transition='opacity .5s';flash.style.opacity=0;};
-U.toast=function(ic,title,sub){var t=document.createElement('div');t.className='toast';t.innerHTML='<b>'+Z.ic(ic)+'</b><div><div>'+esc(title)+'</div><small>'+esc(sub||'')+'</small></div>';
- $('toasts').appendChild(t);setTimeout(function(){t.remove();},3100);};
+// в забеге награды идут снизу и по одной, чтобы не закрывать вопрос
+var toastQ=[];
+U.toast=function(ic,title,sub){var box=$('toasts');if(box.classList.contains('run')&&box.children.length){toastQ.push([ic,title,sub]);return;}
+ var t=document.createElement('div');t.className='toast';t.innerHTML='<b>'+Z.ic(ic)+'</b><div><div>'+esc(title)+'</div><small>'+esc(sub||'')+'</small></div>';
+ $('toasts').appendChild(t);setTimeout(function(){t.remove();var n=toastQ.shift();if(n)U.toast.apply(U,n);},box.classList.contains('run')?2300:3100);};
 U.flushAch=function(){var a;while((a=S.popAch()))U.toast(ACH_IC[a],L('achGot'),Z.TX.a[a][P.lang]);};
 $('pauseBtn').innerHTML=Z.ic('pause');
 

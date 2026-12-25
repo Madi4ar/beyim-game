@@ -7,7 +7,7 @@ from PIL import Image
 import costumes
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'js', 'models')
-PRO_SKINS = ['skater-masculine', 'adventurer', 'skater-feminine']
+PRO_SKINS = ['skater-masculine', 'skater-feminine']
 PRO_CLIPS = ['idle', 'run', 'jump', 'crouch', 'death']
 
 

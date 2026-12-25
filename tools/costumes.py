@@ -14,6 +14,8 @@ GIRL = dict(coat='#9a1f42', dark='#741432', sleeve='#fffaf0', cuff='#9a1f42', go
 # Остальные герои. Ключи сверх BOY/GIRL: hair — волосы, boot — сапоги вместо кроссовок, armor — чешуйчатый
 # доспех, fur — меховая кайма, beard — усы и борода, cape — накидка или фата (цвет)
 HEROES = {
+    'traveler': dict(BOY, coat='#c98b3c', dark='#8f5d24', sleeve='#f3e3c0', cuff='#8a4a22', gold='#fff0c8', belt='#7a3f1d',
+                     shirt='#f3e3c0', pants='#4f6b46', hem='#364c31', hat='#f7f0df', hair='#6b3a20', boot='#6b3a1c'),
     'eagle': dict(BOY, coat='#7a4a26', dark='#54301a', sleeve='#7a4a26', cuff='#432616', gold='#f2c46a', belt='#2f7d5b',
                   pants='#4b3a2a', hem='#33271c', hat='#2f7d5b', hair='#5a2f1a', boot='#3a2214', fur='#e9b878'),
     'warrior': dict(BOY, coat='#7d8ca3', dark='#55627a', sleeve='#a32a2a', cuff='#4a5468', gold='#ffd35a', belt='#7a1f1f',
@@ -64,6 +66,15 @@ def line(d, pts, col, w):
     d.line([(x * K, y * K) for x, y in pts], fill=col, width=round(w * K), joint='curve')
 
 
+def eye(d, x, y, rx, ry):
+    """Живой взгляд: тёмный глаз, карий отсвет снизу и два блика."""
+    oval(d, x, y, rx, ry, LINE)
+    oval(d, x, y + ry * .34, rx * .66, ry * .48, '#7a4524')
+    oval(d, x, y + ry * .02, rx * .52, ry * .5, LINE)
+    oval(d, x - rx * .3, y - ry * .4, rx * .36, ry * .33, '#ffffff')
+    oval(d, x + rx * .36, y + ry * .42, rx * .17, ry * .15, '#ffffff')
+
+
 def face(im, d, c):
     if c['girl']:
         # пробор посередине, оба глаза открыты
@@ -72,17 +83,20 @@ def face(im, d, c):
         poly(d, top + [(410, 262), (404, 292), (240, 292), (234, 262)], SKIN)
         for s in (-1, 1):
             x = 322 + s * 35
-            oval(d, x, 221, 10, 12.5, LINE)
-            oval(d, x - 3, 216, 3.4, 4, '#ffffff')
+            eye(d, x, 221, 11, 13.5)
             line(d, [(x - s * 9, 212), (x + s * 2, 208), (x + s * 10, 211), (x + s * 16, 207)], LINE, 3.5)
             line(d, [(x - s * 10, 193), (x + s * 2, 190), (x + s * 13, 197)], LINE, 4)
     else:
-        rect(d, 262, 188, 279, 206, SKIN)                   # пирсинг и бровь под ним
+        for s in (-1, 1):                                   # пирсинг и прежние брови
+            rect(d, 322 + min(s * 18, s * 60), 185, 322 + max(s * 18, s * 60), 210, SKIN)
         oval(d, 322, 282, 13, 9, SKIN)                      # бородка
-        line(d, [(270, 201), (285, 194), (302, 199)], LINE, 7)
         rect(d, 270, 258, 350, 276, SKIN)
         for s in (-1, 1):
-            oval(d, 322 + s * 35 - 3, 215, 3, 3.6, '#ffffff')
+            b = [(322 + s * x, y) for x, y in ((21, 199), (28, 195), (37, 193), (46, 195), (52, 200))]
+            line(d, b, rgb(c.get('hair', '#281814')), 7)
+            for x, y in (b[0], b[-1]):
+                oval(d, x, y, 3.4, 3.4, rgb(c.get('hair', '#281814')))
+            eye(d, 322 + s * 35, 220, 10, 12)
     for s in (-1, 1):
         oval(d, 322 + s * 56, 250, 13, 8, BLUSH)
     # улыбка
@@ -166,6 +180,23 @@ def cape(c):
     return im.resize((w, h), Image.LANCZOS)
 
 
+def waist(d, c):
+    """Подол камзола и пояс по кругу."""
+    G = c['gold']
+    for y0, y1, ang in ((940, 966, 0), (536, 562, 180)):
+        rect(d, 200, y0, 446, y1, c['dark'])
+        rect(d, 200, y0 - 3, 446, y0, G)
+        rect(d, 200, y1, 446, y1 + 3, G)
+        for u in range(214, 440, 27):
+            if abs(u - 322) > 9 or ang:
+                horns(d, u, (y0 + y1) / 2 + (1 if not ang else -1), 10.5, G, ang, 2.5)
+    rect(d, 200, 969, 446, 1024, c['belt'])
+    rect(d, 200, 488, 446, 533, c['belt'])
+    rect(d, 304, 973, 340, 1001, G)
+    rect(d, 311, 979, 333, 995, c['belt'])
+    oval(d, 322, 987, 5, 5, G)
+
+
 def costume(src, c):
     im = src.convert('RGB').resize((1024, 1024))
     hair(im, rgb(c.get('hair', '#281814')))
@@ -182,7 +213,7 @@ def costume(src, c):
     # --- камзол: основа с мягким затемнением к подолу ---
     rect(d, 0, 490, 632, 1024, c['coat'])
     a, b = rgb(c['coat']), rgb(c['dark'])
-    for i in range(130):
+    for i in range(0 if c['girl'] else 130):              # у платья верх и низ одного цвета
         col = tuple(round(p + (q - p) * i / 130) for p, q in zip(a, b))
         rect(d, 200, 850 + i, 446, 851 + i, col)
         rect(d, 200, 650 - i, 446, 651 - i, col)
@@ -225,19 +256,13 @@ def costume(src, c):
     for s in (-1, 1):
         horns(d, 322 + s * 74, 590, 17, G, 180, 3.8)
 
-    # --- подол и пояс по кругу ---
-    for y0, y1, ang in ((940, 966, 0), (536, 562, 180)):
-        rect(d, 200, y0, 446, y1, c['dark'])
-        rect(d, 200, y0 - 3, 446, y0, G)
-        rect(d, 200, y1, 446, y1 + 3, G)
-        for u in range(214, 440, 27):
-            if abs(u - 322) > 9 or ang:
-                horns(d, u, (y0 + y1) / 2 + (1 if not ang else -1), 10.5, G, ang, 2.5)
-    rect(d, 200, 969, 446, 1024, c['belt'])
-    rect(d, 200, 488, 446, 533, c['belt'])
-    rect(d, 304, 973, 340, 1001, G)
-    rect(d, 311, 979, 333, 995, c['belt'])
-    oval(d, 322, 987, 5, 5, G)
+    # --- у девушек платье цельное: без пояса, только тонкий шнур на талии ---
+    if c['girl']:
+        rect(d, 317, 868, 327, 1024, G)
+        for v in (992, 1012):
+            oval(d, 322, v, 6, 6, G)
+    else:
+        waist(d, c)
 
     # --- штаны ---
     rect(d, 626, 776, 1024, 1024, c['pants'])

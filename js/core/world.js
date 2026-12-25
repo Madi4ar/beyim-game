@@ -221,12 +221,20 @@ var palC=SC?SC.pal.map(function(c){var k=new T.Color(c.slice(0,7));k.lit=c.lengt
 // Геометрия модели: {body, lit}; lit — светящиеся окна
 function geom(n){
  if(geoms[n])return geoms[n];
+ if(Z.KAZAKH&&Z.KAZAKH[n])return geoms[n]=baked(Z.KAZAKH[n]);
  var m=SC.m[n],p=new Int16Array(b64(m.p)),c=new Uint16Array(b64(m.c)),o=[{p:[],c:[]},{p:[],c:[]}];
  for(var f=0;f<c.length;f++){var k=palC[c[f]],t=o[k.lit?1:0];
   for(var v=0;v<9;v++)t.p.push(p[f*9+v]*m.q);for(v=0;v<3;v++)t.c.push(k.r,k.g,k.b);}
  function g(t){if(!t.p.length)return null;var q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(t.p,3));
   q.setAttribute('color',new T.Float32BufferAttribute(t.c,3));q.computeVertexNormals();return q;}
  return geoms[n]={body:g(o[0]),lit:g(o[1])};
+}
+// Модель из Blender: свой цвет у каждой вершины, мягкие тени уже внутри цвета
+function baked(m){
+ var p=new Int16Array(b64(m.p)),c=new Uint8Array(b64(m.c)),P=new Float32Array(p.length),C=new Float32Array(c.length),q=new T.BufferGeometry();
+ for(var i=0;i<p.length;i++){P[i]=p[i]*m.q;C[i]=c[i]/255;}
+ q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('color',new T.BufferAttribute(C,3));q.computeVertexNormals();
+ return {body:q,lit:null};
 }
 function prop(n,p){var g=p||new T.Group(),m=geom(n);
  var a=mesh(m.body,propM,0,0,0,g);a.frustumCulled=false;if(m.lit)mesh(m.lit,litM,0,0,0,g).frustumCulled=false;return g;}
@@ -299,18 +307,15 @@ function stepBeast(s,dt,herd){
  s.a.set(s.ph,s.amt,(s.gr+(s.gr>.5?Math.sin(s.tm*5)*.05:Math.sin(s.tm*.9)*.04))*B.bend,s.tm);
 }
 W.stepHerd=function(g,dt){var h=g.userData.herd;for(var j=0;j<h.length;j++)stepBeast(h[j],dt,h);};
-function moveHerds(dt){for(var i=0;i<decLive.length;i++)if(decLive[i].userData.herd)W.stepHerd(decLive[i],dt);}
+var animT=0;
+function moveHerds(dt){animT+=dt;for(var i=0;i<decLive.length;i++){var u=decLive[i].userData;if(u.herd)W.stepHerd(decLive[i],dt);if(u.anim)u.anim(animT);}}
 var ROWS=[[],[]];
 if(SC){
- // пояс юрты с орнаментом «қошқар мүйіз»
- var beltTex=canvasTex(512,64,function(g,w,h){g.fillStyle='#b3262e';g.fillRect(0,0,w,h);g.fillStyle='#ffd35a';g.fillRect(0,0,w,5);g.fillRect(0,h-5,w,5);
-  g.strokeStyle='#ffd35a';g.lineWidth=5;g.lineCap='round';for(var x=32;x<w;x+=64){g.beginPath();g.moveTo(x,54);g.lineTo(x,30);g.stroke();
-   [-1,1].forEach(function(s){g.beginPath();g.arc(x+s*11,27,11,s<0?0:PI,s<0?PI*.75:PI*.25,s<0);g.stroke();});}});
- beltTex.wrapS=T.RepeatWrapping;beltTex.repeat.x=2;
- var beltM=curved(new T.MeshLambertMaterial({map:beltTex})),oldYurt=PROTO.yurt;
- PROTO.yurt=function(){var g=oldYurt();scaled(new T.CylinderGeometry(1,1,1,24,1,true),beltM,2.07,.42,2.07,0,1.08,0,g);
-  cluster([['cart',3,.6,.5],['log',-1.9,2.6,1.2]],g);
-  if(rnd()<.75)beast('dog',1.4,4,1.3,g);if(rnd()<.75)beast('horse',-4.6,.6,.7,g,{calm:2});
+ // аул сделан в Blender (tools/blender/kazakh.py)
+ function fire(x,z,g){var f=mesh(geom('flame').body,litM,x,0,z,g),ph=rnd()*9;f.frustumCulled=false;     // пламя дрожит
+  g.userData.anim=function(t){t+=ph;f.scale.set(1+Math.sin(t*9)*.08,1+Math.sin(t*13)*.14+Math.sin(t*7.3)*.12,1+Math.cos(t*11)*.08);f.rotation.y=Math.sin(t*2)*.4;};return g;}
+ PROTO.yurt=function(){var g=cluster([['yurt',0,0],['kazan',-3,2.6],['dastarkhan',2.9,3.7,-.35],['cart',3.8,.3,.5]]);fire(-3,2.6,g);
+  if(rnd()<.75)beast('dog',-.4,4.6,.7,g);if(rnd()<.75)beast('horse',-4.6,.6,.7,g,{calm:2});
   g.userData.yaw=1;return g;};
  PROTO.birch=function(){return prop(pick(['birch1','birch2']));};
  PROTO.tree=function(){return prop(pick(['tree1','tree2']));};
@@ -326,7 +331,9 @@ if(SC){
  PROTO.horses=function(){return herd('horse',2+((rnd()*2)|0),3.2);};
  PROTO.sheep=function(){var g=herd('sheep',5,2.3);beast('dog',0,0,3.5,g,{ring:true});return g;};
  PROTO.cows=function(){return herd('cow',2,2.8);};
- PROTO.camp=function(){return cluster([['tent',0,0,.4],['log',1.9,1.2,.8],['cart',-1.9,.9,-.6]]);};
+ PROTO.camp=function(){return fire(1.9,1.5,cluster([['tent',0,0,.4],['kazan',1.9,1.5],['cart',-1.9,.9,-.6]]));};
+ PROTO.altybakan=function(){var g=prop('altybakan'),s=mesh(geom('swing').body,propM,0,3.3,0,g),ph=rnd()*9;s.frustumCulled=false;
+  g.userData.anim=function(t){s.rotation.x=Math.sin(t*1.7+ph)*.42;};g.userData.yaw=1;return g;};
  PROTO.fence=function(){var g=new T.Group(),w=mat('#a9713f'),w2=mat('#8a5a34');for(var i=0;i<4;i++)box(.16,1.05,.16,w2,0,.52,-4.5+i*3,g);
   box(.08,.13,9.4,w,.08,.86,0,g);box(.08,.13,9.4,w,.08,.48,0,g);g.userData.yaw=0;return g;};
  // Түнгі қала
@@ -355,7 +362,7 @@ if(SC){
 var DECOR=SC?[
  [{k:'birch',x:[8,14],w:2.4},{k:'tree',x:[8,14],w:1.6},{k:'pine',x:[10,16],w:1},{k:'willow',x:[10,15],w:.6},{k:'yurt',x:[12,17],w:1.1},{k:'bush',x:[5.4,8],w:2},
   {k:'flowers',x:[5.6,9],w:2.6},{k:'rocks',x:[5.6,10],w:1.2},{k:'horses',x:[10,15],w:1.2},{k:'sheep',x:[10,14],w:1.1},{k:'cows',x:[10,15],w:.6},
-  {k:'wheat',x:[7,12],w:.8},{k:'log',x:[6.5,10],w:.7},{k:'camp',x:[10,14],w:.4},{k:'fence',x:[5.6,5.6],w:.9}],
+  {k:'wheat',x:[7,12],w:.8},{k:'log',x:[6.5,10],w:.7},{k:'camp',x:[10,14],w:.4},{k:'altybakan',x:[9,13],w:.7},{k:'fence',x:[5.6,5.6],w:.9}],
  [{k:'bollard',x:[7.1,7.1],w:2},{k:'pine',x:[12.8,13.4],w:2},{k:'bush',x:[12.2,13.6],w:1.6},{k:'bench',x:[6.4,6.4],w:1.6},{k:'hydrant',x:[4.6,4.6],w:.7},
   {k:'traffic',x:[7,7],w:.8},{k:'dumpster',x:[13,13.4],w:.5}]
 ]:[
@@ -368,9 +375,15 @@ function getDec(k){var p=decPool[k]||(decPool[k]=[]);for(var i=0;i<p.length;i++)
 function pickDec(){var list=DECOR[W.map],sum=0,i;for(i=0;i<list.length;i++)sum+=list[i].w;
  var r=rnd()*sum;for(i=0;i<list.length;i++){r-=list[i].w;if(r<=0)return list[i];}return list[0];}
 var decAcc=0;
+// Сколько места занимает предмет: чтобы дерево не выросло посреди ковра
+var ROOM={yurt:6,altybakan:3.2,horses:4,sheep:3.5,cows:3.8,camp:3.2};
+function busy(k,x,z){for(var i=0;i<decLive.length;i++){var o=decLive[i],p=o.position,r=(ROOM[k]||1.2)+(ROOM[o.userData.kind]||1.2);
+ if(o.userData.kind!=='fence'&&(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z)<r*r)return true;}return false;}
 function placeDec(z,row,sd){
- var d=row?{k:pick(row.k),x:row.x}:pickDec(),o=getDec(d.k),side=sd||(rnd()<.5?-1:1);
- o.visible=true;o.position.set(side*(d.x[0]+rnd()*(d.x[1]-d.x[0])),0,z);
+ var d,side,x,n=0;
+ do{d=row?{k:pick(row.k),x:row.x}:pickDec();side=sd||(rnd()<.5?-1:1);x=side*(d.x[0]+rnd()*(d.x[1]-d.x[0]));}while(!row&&W.map===0&&d.k!=='fence'&&busy(d.k,x,z)&&++n<8);
+ if(n>=8)return null;
+ var o=getDec(d.k);o.visible=true;o.position.set(x,0,z);
  var yaw=o.userData.yaw;                 // 0 — вдоль дороги, 1 — лицом к дороге, 2 — выносом к дороге
  o.rotation.y=yaw===0?0:yaw===1?-side*PI/2:yaw===2?(side<0?PI:0):o.userData.flip?(side<0?0:PI):rnd()*PI*2;
  if(d.k==='building')o.rotation.y=0;
