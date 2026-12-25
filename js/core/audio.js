@@ -26,6 +26,18 @@ function play(k){if(!P.sfx)return;var s=F[k];if(!s)return;var a=s.p[s.i];s.i=(s.
 function stop(k){var s=F[k];if(s)for(var i=0;i<s.p.length;i++)try{s.p[i].pause();}catch(e){}}
 A.play=play;A.stop=stop;
 
+/* --- Диктор: фразы по событиям, одна за раз, без повтора подряд; музыка на это время тише --- */
+var VOICE={start:['start1','start2','start3','start4','start5'],right:['right1'],wrong:['wrong1']},VF={},vNow=null,vLast={},ducked=false;
+for(var vk in VOICE)VOICE[vk].forEach(function(n){var a=VF[n]=new Audio('sound/voice/'+n+'.mp3');a.preload='auto';a.volume=1;
+ a.onended=a.onerror=function(){if(vNow===a){vNow=null;mix();}};});
+function mix(){if(musGain&&ctx&&mOn)musGain.gain.setTargetAtTime(ducked?.15:vNow?.2:.5,ctx.currentTime,.12);}
+A.hush=function(){if(!vNow)return;try{vNow.pause();}catch(e){}vNow=null;mix();};
+A.say=function(k){
+ if(!P.sfx)return;var l=VOICE[k],n;do{n=l[(Math.random()*l.length)|0];}while(l.length>1&&n===vLast[k]);vLast[k]=n;
+ A.hush();var a=vNow=VF[n];mix();
+ try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(vNow===a){vNow=null;mix();}});}catch(e){vNow=null;}
+};
+
 /* --- Синтез --- */
 function tone(f1,f2,t0,dur,type,vol,dest){
  if(!ctx||!P.sfx)return;
@@ -100,11 +112,11 @@ function schedule(){
 A.musicStart=function(){
  A.ensure();if(!ctx)return;stop('win');stop('fail');
  if(!P.music){A.musicStop();return;}
- musGain.gain.cancelScheduledValues(ctx.currentTime);musGain.gain.setTargetAtTime(.5,ctx.currentTime,.3);
+ musGain.gain.cancelScheduledValues(ctx.currentTime);ducked=false;musGain.gain.setTargetAtTime(vNow?.2:.5,ctx.currentTime,.3);
  if(mOn)return;mOn=true;nextT=ctx.currentTime+.05;step=0;bar=0;timer=setInterval(schedule,30);
 };
 A.musicStop=function(){mOn=false;if(timer){clearInterval(timer);timer=null;}if(musGain&&ctx)musGain.gain.setTargetAtTime(0,ctx.currentTime,.1);};
-A.duck=function(on){if(musGain&&ctx&&mOn)musGain.gain.setTargetAtTime(on?.15:.5,ctx.currentTime,.15);};
+A.duck=function(on){ducked=on;mix();};
 document.addEventListener('visibilitychange',function(){if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume();});
 
 /* --- Вибрация (Android) --- */

@@ -103,6 +103,7 @@ function resolveGate(){
   if(quick)setTimeout(function(){floatAt(L('quick'),pl.x,2.3,0,'#7fe0ff',26,-58);},250);
   if(fixed){run.fixes++;run.score+=5;mis('fix',1);setTimeout(function(){floatAt(L('fixed'),pl.x,2.3,0,'#8be07a',24,-100);},450);}
   if(mult>1&&run.combo%3===0){A.combo();floatScreen(L('combo')+' ×'+mult+'!','#ff8af0',48);}else A.ok();
+  if(run.correct%3===1)A.say('right');                              // хвалит не каждый раз, чтобы не надоело
   A.vib(20);mis('correct',1);mis('combo',run.combo);
   if(run.combo>=10)S.ach('combo10');
   if(run.feverT<=0&&(run.feverM>=1||run.combo%5===0))startFever();
@@ -110,7 +111,7 @@ function resolveGate(){
   run.combo=0;run.lives--;run.mistakes.push(gate.q);
   U.banner(gate.q.text,'bad',gate.q.answer);U.flash('255,60,60');U.hearts(run.lives,run.lives);
   W.burst(pl.x,1.2,0,30,['#ff5a5a','#9aa4b5','#ffffff'],6,false,-10,.9);
-  floatAt(L('wrong'),pl.x,2.4,0,'#ff6b6b',38);A.bad();A.vib([40,40,80]);run.shake=.35;
+  U.float(L('wrong'),innerWidth/2,toScreen(pl.x,2.4,0).y,'#ff6b6b',P.lang?38:30);A.bad();A.say('wrong');A.vib([40,40,80]);run.shake=.35;
   pl.hurt=.9;
   if(run.lives<=0)die();
  }
@@ -143,12 +144,12 @@ G.start=function(si){
  W.fx.clear();W.fxBig.clear();
  U.banner(null);U.hearts(3);U.coins(0);U.score(0);U.best(S.best(si));U.progress(0,st.endless?0:st.items.length);
  U.combo(0);U.fever(0,false);U.boosts([]);U.hint(null);
- A.feverMode=false;A.tempo=1;A.musicStart();
+ A.feverMode=false;A.tempo=1;A.musicStart();A.say('start');
  mode='count';view='run';
 };
-G.pause=function(){if(mode!=='play'&&mode!=='count')return;run.prevMode=mode;mode='pause';A.duck(true);U.pauseMenu();};
+G.pause=function(){if(mode!=='play'&&mode!=='count')return;run.prevMode=mode;mode='pause';A.hush();A.duck(true);U.pauseMenu();};
 G.resume=function(){if(mode!=='pause')return;mode=run.prevMode||'play';A.duck(false);};
-G.quit=function(){A.musicStop();U.hud(false);G.toIdle();U.show('modes');};
+G.quit=function(){A.hush();A.musicStop();U.hud(false);G.toIdle();U.show('modes');};
 G.playing=function(){return mode==='play'||mode==='count'||mode==='pause';};
 G.toIdle=function(){if(mode==='menu')return;mode='menu';clearObjs();gate.on=false;gate.g.visible=false;U.hud(false);
  A.feverMode=false;pl.x=0;pl.y=0;pl.lane=1;useHero(P.hero,P.sel[P.hero]);};
