@@ -226,7 +226,8 @@ U.toast=function(ic,title,sub){var box=$('toasts');if(box.classList.contains('ru
  var t=document.createElement('div');t.className='toast';t.innerHTML='<b>'+Z.ic(ic)+'</b><div><div>'+esc(title)+'</div><small>'+esc(sub||'')+'</small></div>';
  $('toasts').appendChild(t);setTimeout(function(){t.remove();var n=toastQ.shift();if(n)U.toast.apply(U,n);},box.classList.contains('run')?2300:3100);};
 U.flushAch=function(){var a;while((a=S.popAch()))U.toast(ACH_IC[a],L('achGot'),Z.TX.a[a][P.lang]);};
-$('pauseBtn').innerHTML=Z.ic('pause');
+$('pauseBtn').innerHTML=Z.ic('pause');$('camBtn').innerHTML=Z.ic('eye');
+U.camBtn=function(on){$('camBtn').classList.toggle('on',on);};
 
 /* === ИТОГ ЗАБЕГА === */
 U.over=function(r){
@@ -289,4 +290,5 @@ document.addEventListener('click',function(e){
  }
 });
 $('pauseBtn').addEventListener('click',function(){A.click();Z.G.pause();});
+$('camBtn').addEventListener('click',function(){A.click();Z.G.toggleCam();this.blur();});
 })();

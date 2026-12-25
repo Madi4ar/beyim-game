@@ -48,13 +48,15 @@ function loadModel(kind,d){var k=kind+d.set+d.m;return models[k]||(models[k]=loa
 // Свет героев: чуть светлее в тени и мягкий контур по краю, чтобы герой не сливался с дорогой.
 // eyes — у материала тела есть веки: uLid — насколько закрыты, uEyeR — высота глаза
 function lit(m,eyes){
- var bend=m.onBeforeCompile,u=eyes?{uLid:{value:0},uEyeR:{value:13},uGown:{value:0}}:null;
+ var bend=m.onBeforeCompile,u=eyes?{uLid:{value:0},uEyeR:{value:13},uGown:{value:0},uArms:{value:0}}:null;
  m.onBeforeCompile=function(sh){bend(sh);var f=sh.fragmentShader;
   f=f.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
    'float rimK=1.0-saturate(dot(normalize(vViewPosition),normal));\noutgoingLight+=diffuseColor.rgb*(.13+.6*rimK*rimK*rimK)+vec3(.09,.085,.07)*rimK*rimK*rimK;\ngl_FragColor = vec4( outgoingLight, diffuseColor.a );');
   if(m.side===T.DoubleSide)f=f.replace('#include <map_fragment>','#include <map_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb*=.6;');
-  if(eyes){sh.uniforms.uLid=u.uLid;sh.uniforms.uEyeR=u.uEyeR;sh.uniforms.uGown=u.uGown;
-   f='uniform float uLid;uniform float uEyeR;uniform float uGown;\n'+f.replace('#include <map_fragment>','#include <map_fragment>\n'+
+  if(eyes){sh.uniforms.uLid=u.uLid;sh.uniforms.uEyeR=u.uEyeR;sh.uniforms.uGown=u.uGown;sh.uniforms.uArms=u.uArms;
+   f='uniform float uLid;uniform float uEyeR;uniform float uGown;uniform float uArms;\n'+f.replace('#include <map_fragment>','#include <map_fragment>\n'+
+    // вид глазами героя: из всего тела остаются рукава и кисти
+    'if(uArms>.5){vec2 q=vUv*1024.0;bool arm=(q.y>640.0&&q.y<830.0&&q.x<625.0&&abs(q.x-321.0)>123.0)||(q.x>827.0&&q.y>130.0&&q.y<522.0)||(q.x>640.0&&q.y>=522.0&&q.y<768.0);if(!arm)discard;}\n'+
     // ноги под платьем не рисуем: сквозь ткань они не вылезут
     'if(uGown>.5&&vUv.x*1024.0>624.0&&vUv.y*1024.0>770.0&&vUv.y*1024.0<950.0)discard;\n'+
     'if(uLid>.01){vec2 e=vUv*1024.0-vec2(322.0,220.5);e.x=abs(e.x)-35.0;if(abs(e.x)<14.0&&abs(e.y)<uEyeR+2.0&&length(e/vec2(12.5,uEyeR))<1.0){\n'+
@@ -296,7 +298,7 @@ function gear(obj){
   return{g:g,b:b,swing:swing,tip:tip};
  }
  var cur=null;
- return{swing:null,tip:null,use:function(d){if(cur)cur.g.visible=cur.b.visible=false;cur=d.hat3d?sets[d.id]:null;
+ return{swing:null,tip:null,back:function(v){if(cur)cur.b.visible=v;},use:function(d){if(cur)cur.g.visible=cur.b.visible=false;cur=d.hat3d?sets[d.id]:null;
    if(cur)cur.g.visible=cur.b.visible=true;this.swing=cur&&cur.swing;this.tip=cur&&cur.tip;},
   // собирается один раз, пока скелет в исходной позе
   init:function(l){l.forEach(function(d){if(d.hat3d){var s=sets[d.id]=make(d);s.g.visible=s.b.visible=false;}});}};
@@ -318,6 +320,9 @@ Z.Hero=function(kind){
    if(want!==i)return;var had=!!m.mat.map;m.mat.map=t;if(!had)m.mat.needsUpdate=true;if(m.gear)m.gear.use(d);dress(m,d);show(m);});})
   .catch(function(e){console.warn('Модель героя не загрузилась:',e);if(want===i){old.setSkin(0);show(null);want=-1;}});
  };
+ // вид глазами героя: прячем голову со шапкой и то, что за спиной
+ this.firstPerson=function(on){if(!M){old.root.visible=!on;return;}
+  var h=M.head||(M.head=M.obj.getObjectByName('Head'));h.scale.setScalar(on?.0001:1);M.mat.userData.u.uArms.value=on?1:0;if(M.wear)M.wear.mesh.visible=!on;if(M.gear&&M.gear.back)M.gear.back(!on);};
  this.update=function(dt,st){
   if(!M){old.update(dt,st);return;}
   var md=st.mode,name=M.map[md]||M.map.idle,a=M.acts[name];
