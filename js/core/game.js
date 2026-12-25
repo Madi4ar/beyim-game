@@ -111,7 +111,7 @@ function resolveGate(){
   run.combo=0;run.lives--;run.mistakes.push(gate.q);
   U.banner(gate.q.text,'bad',gate.q.answer);U.flash('255,60,60');U.hearts(run.lives,run.lives);
   W.burst(pl.x,1.2,0,30,['#ff5a5a','#9aa4b5','#ffffff'],6,false,-10,.9);
-  U.float(L('wrong'),innerWidth/2,toScreen(pl.x,2.4,0).y,'#ff6b6b',P.lang?38:30);A.bad();A.say('wrong');A.vib([40,40,80]);run.shake=.35;
+  U.float(L('wrong'),innerWidth/2,fpK>.5?innerHeight*.4:toScreen(pl.x,2.4,0).y,'#ff6b6b',P.lang?38:30);A.bad();A.say('wrong');A.vib([40,40,80]);run.shake=.35;
   pl.hurt=.9;
   if(run.lives<=0)die();
  }
@@ -125,7 +125,8 @@ function mis(id,n){var f=S.track(id,n);for(var i=0;i<f.length;i++)U.toast('targe
 /* === ЭКРАННЫЕ ТЕКСТЫ === */
 var pv=new T.Vector3();
 function toScreen(x,y,z){pv.set(x,y,z);W.bend(pv);pv.project(W.cam);return{x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight};}
-function floatAt(t,x,y,z,c,s,dy){var p=toScreen(x,y,z);U.float(t,p.x,p.y+(dy||0),c,s);}
+function floatAt(t,x,y,z,c,s,dy){var p=toScreen(x,fpK>.5?y-.2:y,fpK>.5?z-7:z);      // глазами героя надписи видны впереди
+ U.float(t,p.x,p.y+(dy||0),c,s);}
 function floatScreen(t,c,s){U.float(t,innerWidth/2,innerHeight*.42,c,s);}
 
 /* === СТАРТ, ПАУЗА, КОНЕЦ === */
@@ -143,7 +144,7 @@ G.start=function(si){
  clearObjs();gate.on=false;gate.g.visible=false;gate.lane=-1;
  W.fx.clear();W.fxBig.clear();
  U.banner(null);U.hearts(3);U.coins(0);U.score(0);U.best(S.best(si));U.progress(0,st.endless?0:st.items.length);
- U.combo(0);U.fever(0,false);U.boosts([]);U.hint(null);
+ fpK=0;U.camBtn(!!P.cam);U.combo(0);U.fever(0,false);U.boosts([]);U.hint(null);
  A.feverMode=false;A.tempo=1;A.musicStart();A.say('start');
  mode='count';view='run';
 };
@@ -318,7 +319,7 @@ function updatePlay(dt){
  // частицы: пыль, след Fever
  if(pl.y<.05&&pl.slide<=0&&rnd()<.5)W.fx.spawn(pl.x+(rnd()-.5)*.4,.08,.3,(rnd()-.5)*1.5,rnd()*1.5,2,.4,'#6a6050',-2,2);
  if(pl.slide>0)W.fx.spawn(pl.x+(rnd()-.5)*.6,.1,.2,(rnd()-.5)*3,rnd()*2,3,.35,'#ffffff',-3,2);
- if(run.feverT>0||hero.glowOn){for(var q=0;q<(run.feverT>0?3:1);q++)W.fx.spawn(pl.x+(rnd()-.5)*.5,pl.y+.3+rnd()*1.2,.4,(rnd()-.5),rnd(),2+rnd()*2,.6,rnd()<.5?'#ffd84d':'#ff9f1c',0,1);}
+ if(run.feverT>0||hero.glowOn){for(var q=0;q<(run.feverT>0?3:1);q++)if(fpK>.5)W.fx.spawn(pl.x+(rnd()<.5?-1:1)*(1+rnd()*1.6),.4+rnd()*2.6,-9,0,0,16,.6,rnd()<.5?'#ffd84d':'#ff9f1c',0,1);else W.fx.spawn(pl.x+(rnd()-.5)*.5,pl.y+.3+rnd()*1.2,.4,(rnd()-.5),rnd(),2+rnd()*2,.6,rnd()<.5?'#ffd84d':'#ff9f1c',0,1);}
  // HUD
  run.dScore+=(run.score-run.dScore)*min(1,dt*8);U.score(Math.round(run.dScore));U.coins(run.coins);
  U.fever(run.feverT>0?run.feverT/6:run.feverM,run.feverT>0);
@@ -344,12 +345,28 @@ function updateHero(dt){
  hero.root.rotation.y=pl.rotY-(runSt?pl.vx*.035:0);
  if(mode!=='pause')hero.update(dt,{mode:md,ph:pl.ph,t:tAll,flip:runSt&&pl.flipOn?pl.flip:0,roll:pl.slide>0?min(1,(1-pl.slide/SLIDE_T)*1.15):0,lean:runSt?pl.vx/12:0});
  hero.root.visible=!(pl.invul>0&&mode==='play'&&Math.sin(tAll*40)>0);
+ // своими глазами видны только руки: голова и шапка не рисуются, руки чуть подняты в кадр
+ if(hero.firstPerson)hero.firstPerson(fpK>.6);else if(fpK>.6)hero.root.visible=false;
+ if(fpK>.6){var wide=innerWidth>innerHeight;hero.root.position.y+=wide?.27:.44;hero.root.position.z=wide?-.5:-.42;      // на широком экране руки ниже: срез рукава не виден
+ if(pl.slide>0)hero.root.visible=false;}
  pShadow.position.set(pl.x,.03,0);var sh=1.1/(1+pl.y*.5);pShadow.scale.set(sh,1,sh);
- shieldBub.visible=runSt&&(run.shield>0||run.feverT>1.5||run.feverT>0&&Math.sin(run.feverT*26)>-.2);    // под конец «Желдей» мигает
+ shieldBub.visible=runSt&&fpK<.5&&(run.shield>0||run.feverT>1.5||run.feverT>0&&Math.sin(run.feverT*26)>-.2);    // под конец «Желдей» мигает
  if(shieldBub.visible){shieldBub.position.set(pl.x,pl.y+.95,0);shieldBub.material.color.set(run.feverT>0?'#ffd84d':'#5ec0f5');
   shieldBub.material.opacity=.18+Math.sin(tAll*6)*.06;shieldBub.scale.setScalar(1+Math.sin(tAll*5)*.03);}
 }
 
+/* Вид глазами героя: fpK 0 — камера сзади, 1 — в глазах. Падение и отсчёт показываем сзади */
+var fpK=0,fpY=1.72,fpEye=new T.Vector3(),fpLook=new T.Vector3(),head=null;
+function firstPerson(){return !!P.cam&&view==='run'&&(mode==='play'||mode==='pause'||mode==='count'&&run.cd<1.1);}
+G.toggleCam=function(){if(mode!=='play'&&mode!=='count')return;P.cam=P.cam?0:1;S.persist();U.camBtn(!!P.cam);
+ U.float(L(P.cam?'camEyes':'camBack'),innerWidth/2,innerHeight*.5,'#ffffff',24);};
+function updateFirst(dt){
+ if(mode==='pause')return;
+ var on=firstPerson();fpK+=((on?1:0)-fpK)*(1-Math.exp(-dt*(on?6:9)));if(on&&fpK>.995)fpK=1;else if(!on&&fpK<.005)fpK=0;
+ var low=pl.slide>0&&mode==='play',bob=mode==='play'&&pl.y<=.05&&!low?Math.sin(pl.ph*2)*.022:0;
+ fpY+=((low?.72:1.72)-fpY)*(1-Math.exp(-dt*(low?16:10)));
+ fpEye.set(pl.x,fpY+pl.y*.92+bob,-.12);fpLook.set(pl.x*.97+pl.vx*.05,fpY-.62+pl.y*.7+(low?.45:0),-9);
+}
 function updateCamera(dt){
  var k=1-Math.exp(-dt*(view==='run'&&mode==='play'?9:3.2)),fov=W.baseFov;
  var portrait=innerWidth<innerHeight;
@@ -365,8 +382,10 @@ function updateCamera(dt){
  camPos.lerp(tp,k);camLook.lerp(tl,k);
  var c=W.cam;c.position.copy(camPos);
  if(run.shake>0){run.shake-=dt;var m=run.shake*.5;c.position.x+=(rnd()-.5)*m;c.position.y+=(rnd()-.5)*m;}
- c.lookAt(camLook);
- if(view==='run')c.rotation.z+=-pl.vx*.004;
+ updateFirst(dt);
+ if(fpK>0){var e=fpK*fpK*(3-2*fpK);c.position.lerp(fpEye,e);tl.copy(camLook).lerp(fpLook,e);c.lookAt(tl);fov+=6*e;}
+ else c.lookAt(camLook);
+ if(view==='run')c.rotation.z+=-pl.vx*(.004-.0015*fpK);
  c.fov+=(fov-c.fov)*min(1,dt*3);c.updateProjectionMatrix();
 }
 
@@ -410,6 +429,7 @@ window.addEventListener('keydown',function(e){
   else if(k==='ArrowRight'||k==='d'||k==='D'||k==='в'||k==='В')move(1);
   else if(k==='ArrowUp'||k==='w'||k==='W'||k==='ц'||k==='Ц'||k===' ')jump();
   else if(k==='ArrowDown'||k==='s'||k==='S'||k==='ы'||k==='Ы')slide();
+  else if(k==='c'||k==='C'||k==='с'||k==='С')G.toggleCam();
   else if(k==='Escape'||k==='p'||k==='P'||k==='з'||k==='З')G.pause();
   else return;
   e.preventDefault();return;

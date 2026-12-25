@@ -349,3 +349,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #toasts.run .toast b .lc{width:24px;height:24px}
 @keyframes toastUp{0%{transform:translateY(160%);opacity:0}10%,86%{transform:none;opacity:1}100%{transform:translateY(160%);opacity:0}}
 @media (min-aspect-ratio:1/1){#toasts.run{left:auto;right:calc(14px + var(--sr,0px));bottom:calc(42px + var(--sb));transform:none;width:min(300px,30%)}}
+/* вид глазами героя / сзади */
+#camBtn{position:absolute;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));pointer-events:auto}
+#camBtn.on{background:linear-gradient(#ffe48a,#ffb52e);color:#3a2a10;border-color:#fff3c4}
+@media (min-aspect-ratio:1/1){#toasts.run{bottom:calc(70px + var(--sb))}}

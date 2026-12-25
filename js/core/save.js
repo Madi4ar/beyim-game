@@ -44,7 +44,7 @@ Z.STREAK=[50,75,100,125,150,200,500];
 Z.ACH=['first_run','first_fever','correct100','correct500','coins1000','combo10',
  'stars_all','streak7','first_skin','level5','level10','proverbs50'];
 
-var DEF={coins:0,xp:0,level:1,hero:0,map:0,lang:0,sfx:true,music:true,
+var DEF={coins:0,xp:0,level:1,hero:0,map:0,lang:0,cam:0,sfx:true,music:true,
  skins:{},sel:[0,0],roster:0,up:{magnet:0,shield:0,x2:0},startShield:0,
  daily:{date:'',list:[]},streak:{last:'',count:0},ach:{},
  stats:{runs:0,correct:0,fevers:0,coins:0,maxCombo:0,prov:{}},
