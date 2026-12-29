@@ -175,7 +175,7 @@ function finish(won){
  var best=S.best(run.si),newBest=S.setResult(run.si,run.score,stars);
  S.addCoins(run.coins);P.stats.runs++;S.ach('first_run');if(P.stats.coins>=1000)S.ach('coins1000');
  mis('dist',Math.round(run.dist));if(won)mis('level',1);
- var xp=run.score+run.correct*5+Math.round(run.dist/50),ups=S.addXP(xp);
+ var xp=run.correct*10+run.maxCombo*5+stars*20+Math.round(run.dist/50),ups=S.addXP(xp);
  var almost=null;S.missions().forEach(function(m){if(!almost&&!m.done&&m.target-m.p<=max(2,Math.ceil(m.target*.3)))almost={n:m.target-m.p,m:U.mText(m)};});
  S.persist();
  if(won)A.win(P.hero);else A.lose();
@@ -390,7 +390,7 @@ function updateCamera(dt){
 }
 
 /* === КАДР === */
-var last=performance.now(),qAcc=0,qN=0;
+var last=performance.now(),qAcc=0,qN=0,qPrev=0,qStop=false;
 function frame(now){
  requestAnimationFrame(frame);
  var dt=min(.05,(now-last)/1000);last=now;if(!(dt>0))return;
@@ -407,8 +407,11 @@ function frame(now){
  updateHero(dt);updateCamera(dt);
  document.body.classList.toggle('slowmo',!!run.slow&&(mode==='play'||mode==='pause'));
  W.render();
- // автокачество: если FPS долго ниже 45 — снижаем разрешение
- if(mode==='play'){qAcc+=dt;qN++;if(qAcc>3){if(qN/qAcc<45&&W.quality>.55){W.quality-=.2;W.resize();W.decGap+=1.5;}qAcc=0;qN=0;}}
+ // автокачество: если FPS долго ниже 55 — снижаем разрешение; если это не помогло, возвращаем чёткость
+ if(mode==='play'&&!qStop){qAcc+=dt;qN++;if(qAcc>3){var fps=qN/qAcc;qAcc=0;qN=0;
+  if(qPrev&&fps<qPrev+2){W.quality+=.15;W.resize();qStop=true;}
+  else if(fps<55&&W.quality>.75){qPrev=fps;W.quality-=.15;W.resize();W.decGap+=1.5;}
+  else qPrev=0;}}
 }
 
 /* === ВИД КАМЕРЫ ПО ЭКРАНУ === */
