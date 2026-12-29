@@ -19,8 +19,8 @@ Z.SETS=[
 
 // Скины: первый у каждого героя — основной; платные можно купить, а с lvl — ещё и получить за уровень игрока
 Z.SKINS=[
- [{id:'bp0',price:0},{id:'bp1',price:0},{id:'bk1',price:300},{id:'bk2',price:800,lvl:5},{id:'bk3',price:1500,lvl:10}],
- [{id:'gp0',price:0},{id:'gk1',price:300},{id:'gk2',price:500},{id:'gk3',price:800,lvl:5},{id:'gk4',price:1500,lvl:10}]
+ [{id:'bp0',price:0},{id:'bp1',price:0},{id:'bk1',price:800},{id:'bk2',price:3000,lvl:5},{id:'bk3',price:6000,lvl:10}],
+ [{id:'gp0',price:0},{id:'gk1',price:800},{id:'gk2',price:1500},{id:'gk3',price:3000,lvl:5},{id:'gk4',price:6000,lvl:10}]
 ];
 // Прокачка бустов: 5 ступеней, каждая +2 с
 Z.UPS={magnet:{base:8},shield:{base:15},x2:{base:10}};
@@ -94,7 +94,7 @@ S.today=today;
 /* --- Монеты и опыт --- */
 S.addCoins=function(n){P.coins+=n;if(n>0)P.stats.coins+=n;persist();};
 S.spend=function(n){if(P.coins<n)return false;P.coins-=n;persist();return true;};
-S.xpNeed=function(l){return 250+150*(l-1);};
+S.xpNeed=function(l){return 200+100*l*l;};      // до 10 уровня — 30 300 опыта, около 4 часов игры
 // Возвращает список новых уровней (для праздника на экране итога)
 S.addXP=function(n){
  var ups=[];P.xp+=n;
@@ -147,7 +147,7 @@ S.claimStreak=function(){
  P.streak.last=today();P.streak.count=c;
  var res={day:c,coins:Z.STREAK[c-1],skin:null};
  if(c===7){                              // сундук: монеты и случайный неоткрытый скин
-  var free=[];for(var h=0;h<2;h++)for(var i=0;i<Z.SKINS[h].length;i++)if(!S.skinOwned(h,i))free.push([h,i]);
+  var free=[];for(var h=0;h<2;h++)for(var i=0;i<Z.SKINS[h].length;i++)if(!S.skinOwned(h,i)&&!(Z.SKINS[h][i].lvl>=10))free.push([h,i]);      // костюмы 10 уровня в сундук не попадают
   if(free.length){var f=free[(Math.random()*free.length)|0];P.skins[Z.SKINS[f[0]][f[1]].id]=1;res.skin=f;}
   S.ach('streak7');
  }
